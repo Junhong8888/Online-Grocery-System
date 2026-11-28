@@ -2,7 +2,7 @@
 // ============================================================================
 // PHP Setups
 // ============================================================================
-
+date_default_timezone_set('Asia/Kuala_Lumpur');
 session_start();
 
 // ============================================================================
@@ -23,17 +23,6 @@ $pdo = new PDO($dsn, $user, $password, [
 ]);
 
 
-// ============================================================================
-// Helper Function
-// ============================================================================
-function redirect($url) {
-    header("Location: $url");
-    exit();
-}
-
-function encode($value) {
-    return htmlspecialchars($value ?? '', ENT_QUOTES, 'UTF-8');
-}
 
 // ============================================================================
 // Admin Registration Secret Key
@@ -121,12 +110,6 @@ function require_admin() {
 
 
 
-    // ============================================================================
-    // PHP Setups
-    // ============================================================================
-
-date_default_timezone_set('Asia/Kuala_Lumpur');
-session_start();
 
 // ============================================================================
 // General Page Functions
@@ -191,17 +174,17 @@ function get_file($key) {
 }
 
 // Crop, resize and save photo
-function save_photo($f, $folder, $width = 200, $height = 200) {
-    $photo = uniqid() . '.jpg';
+// function save_photo($f, $folder, $width = 200, $height = 200) {
+//     $photo = uniqid() . '.jpg';
     
-    require_once 'lib/SimpleImage.php';
-    $img = new SimpleImage();
-    $img->fromFile($f->tmp_name)
-        ->thumbnail($width, $height)
-        ->toFile("$folder/$photo", 'image/jpeg');
+//     require_once 'lib/SimpleImage.php';
+//     $img = new SimpleImage();
+//     $img->fromFile($f->tmp_name)
+//         ->thumbnail($width, $height)
+//         ->toFile("$folder/$photo", 'image/jpeg');
 
-    return $photo;
-}
+//     return $photo;
+// }
 
 // Is money?
 function is_money($value) {

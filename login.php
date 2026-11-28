@@ -8,15 +8,15 @@ if (is_logged_in()) {
 $error = '';
 $email = '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+if (is_post()) {
     verify_csrf();
 
-    $email    = trim($_POST['email'] ?? '');
-    $password = $_POST['password'] ?? '';
+    $email    = post('email', '');
+    $password = post('password', '');
 
     if ($email === '' || $password === '') {
         $error = 'Please enter both email and password.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    } elseif (!is_email($email)) {
         $error = 'Please enter a valid email address.';
     } else {
         $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
@@ -46,11 +46,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h2>Welcome Back</h2>
         <p class="auth-subtitle">Log in to your Willem Mart account.</p>
 
-        <?php if (isset($_GET['registered'])): ?>
+        <?php if (get('registered') !== ''): ?>
             <div class="alert-success">Registration successful! Please log in.</div>
         <?php endif; ?>
 
-        <?php if (isset($_GET['timeout'])): ?>
+        <?php if (get('timeout') !== ''): ?>
             <div class="alert-error">Session expired due to inactivity. Please log in again.</div>
         <?php endif; ?>
 
@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                <?php html_password('password', 'placeholder="Enter your password" required') ?>
             </div>
 
             <button type="submit" class="btn-submit">Log In</button>
