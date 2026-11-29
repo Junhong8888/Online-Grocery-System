@@ -8,8 +8,8 @@ Member 2 (Product Catalog & Admin):
     [ ] Set up the product catalog folder structure and base layout templates.
     [ ] Begin populating initial grocery sample data (categories and sample items) in the database.   
 Member 3 (Cart, Checkout & Orders):
-    [ ] Set up session initialization utilities for shopping cart data storage.
-    [ ] Draft the cart interface layout.
+    [/] Set up session initialization utilities for shopping cart data storage.
+    [/] Draft the cart interface layout.
 Member 4 (Member Maintenance & Security):
     [ ] Build the Member Registration form and server-side input validation script.
     [ ] Implement base session role checks (

@@ -1,3 +1,15 @@
+<?php 
+    //Fetch user cart item from database    
+    $user_id = (int)($_SESSION['user_id'] ?? 0);
+    $sql = 'SELECT ci.cart_item_id,ci.quantity,p.product_name,p.price,p.stock_quantity,p.product_image 
+            FROM products p JOIN cart_items ci ON p.product_id = ci.product_id
+            WHERE ci.user_id = ?';
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute([$user_id]);
+    $carts = $stmt->fetchAll();
+    //var_dump($cart_item);
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -27,18 +39,20 @@
                         <a class="closeBtn"><img src="images/cancel.png" alt="close"></a>
                     </div>
                     <div class="modal-body">
+                        <?php foreach($carts as $cart): ?>
                         <div class="cart_item">
-                            <img src="" alt="product">
-                            <p id="prod_desc">TOMATO 2KG -PEK</p>
-                            <p id="prod_price">RM10.50/Each</p>
+                            <img src="images/<?= htmlspecialchars($cart['product_image']) ?>" alt="<?= htmlspecialchars($cart['product_image']) ?>">
+                            <p id="prod_desc"><?= htmlspecialchars($cart['product_name']) ?></p>
+                            <p id="prod_price"><?= htmlspecialchars($cart['price']) ?></p>
                             <div id="prod_input">
                                 <div id="option">
-                                    <input type="number" name="prod_qty" id="prod_qty">
+                                    <input type="number" name="prod_qty" id="prod_qty" value="<?= htmlspecialchars($cart['quantity']) ?>">
                                     <img src="images/delete.png" alt="delete" id="del">
                                 </div>
-                                <span>RM20.50</span>
+                                <span>RM<?= htmlspecialchars(number_format(($cart['quantity'] * $cart['price']),2)) ?></span>
                             </div>
                         </div>
+                        <?php endforeach; ?>
                     </div>
                     <div class="modal-footer">
                         <span>Total Payment: <span>RM15</span></span>
