@@ -2,33 +2,33 @@ Week 2: Infrastructure Setup & Authentication/Registration Core
 Joint Team Task: Finalize project folder structure (/auth, /shop, /cart, /admin), write the shared PDO database connection (db.php), and execute the base SQL script in PHPMyAdmin.
 
 Member 1 (Security & Profile):
-    [ ] Build the secure login and logout page logic.
-    [ ] Implement secure password hashing (password_hash() and password_verify()).   
+    [/] Build the secure login and logout page logic.
+    [/] Implement secure password hashing (password_hash() and password_verify()).   
 Member 2 (Product Catalog & Admin):
-    [ ] Set up the product catalog folder structure and base layout templates.
-    [ ] Begin populating initial grocery sample data (categories and sample items) in the database.   
+    [/] Set up the product catalog folder structure and base layout templates.
+    [/] Begin populating initial grocery sample data (categories and sample items) in the database.   
 Member 3 (Cart, Checkout & Orders):
     [/] Set up session initialization utilities for shopping cart data storage.
     [/] Draft the cart interface layout.
 Member 4 (Member Maintenance & Security):
-    [ ] Build the Member Registration form and server-side input validation script.
-    [ ] Implement base session role checks (
+    [/] Build the Member Registration form and server-side input validation script.
+    [/] Implement base session role checks (
     Member vs. Admin).
 
 Week 3: Core Modules (Catalog, Profiles & Registration)
 Joint Team Task: Review initial database integration and test cross-page session variables.
 
 Member 1 (Security & Profile):
-    [ ] Implement the Password Reset module.
-    [ ] Build the Profile Photo Upload feature (with file type/size server-side validation).
+    [/] Implement the Password Reset module.
+    [/] Build the Profile Photo Upload feature (with file type/size server-side validation).
 Member 2 (Product Catalog & Admin):
     [ ] Develop the Product Listing and Product Detail views for grocery items.   
     [ ] Implement Basic Searching functionality for products.   
 Member 3 (Cart, Checkout & Orders):
-    [ ] Implement core Shopping Cart logic (add item to cart, update quantity, remove item).
+    [/] Implement core Shopping Cart logic (add item to cart, update quantity, remove item).
 Member 4 (Member Maintenance & Security):
-    [ ] Complete Member Listing and Member Detail views (Admin side).   
-    [ ] Implement Admin Search for members.   
+    [/] Complete Member Listing and Member Detail views (Admin side).   
+    [/] Implement Admin Search for members.   
 
 Week 4: Product CRUD, Checkout & Admin Dashboards
 Joint Team Task: Mid-project integration check—verify that product items from Member 2's catalog can be added successfully to Member 3's shopping cart.

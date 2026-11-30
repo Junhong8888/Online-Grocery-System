@@ -49,7 +49,7 @@ if (is_post()) {
             $message = 'Added ' . $productQty . ' x ' . $product['product_name'] . ' to cart.';
         }
 
-
+        redirect();
     }
 }
 ?>
@@ -63,15 +63,24 @@ if (is_post()) {
     <script src="https://code.jquery.com/jquery-4.1.0.min.js" integrity="sha256-hjRvPkFLO1JGZFMXGrzdpG6TlsHDyjp4PQeqLWRcMzk=" crossorigin="anonymous"></script>
 </head>
 <body>
-
     <figure>
         <img src="" alt="Cavendish Bananas 1kg" style="display: block;width:100px;height:100px;">
         <figcaption>Cavendish Bananas 1kg</figcaption>
         <form action="" method="post">
             <input type="hidden" name="product_id" value="2">
             <input type="hidden" name="productName">
-            <input type="number" name="productQty" id="productQty" min="1" max="20">
-            <input type="submit" value="Add">
+            <!-- <input type="number" name="productQty" id="productQty" min="1" max="20"> -->
+            <select name="productQty" id="productQty">
+                <option value=""></option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+            </select>
+            <button class="submit">Add</button>
         </form>
     </figure>
 
@@ -81,64 +90,21 @@ if (is_post()) {
         <form action="" method="post">
             <input type="hidden" name="product_id" value="1">
             <input type="hidden" name="productName">
-            <input type="number" name="productQty" id="productQty" min="1" max="20">
-            <input type="submit" value="Add">
+            <!-- <input type="number" name="productQty" id="productQty" min="1" max="20"> -->
+             <select name="productQty" id="productQty">
+                <option value=""></option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+            </select>
+            <button class="submit">Add</button>
         </form>
     </figure>
 
-
-    <ul id="cart-list">
-        <?php if (!empty($_SESSION['cart'])): ?>
-            <?php foreach ($_SESSION['cart'] as $item): ?>
-                <?php if (is_array($item) && isset($item['name'], $item['quantity'])): ?>
-                    <li>
-                        <?php echo htmlspecialchars((string) $item['name']) . ", " . (int) $item['quantity']; ?>
-                    </li>
-                <?php endif; ?>
-            <?php endforeach; ?>
-        <?php endif; ?>
-    </ul>
-
-    <script>
-        // function renderCart(cartItems) {
-        //     const $list = $("#cart-list");
-        //     $list.empty();
-
-        //     if (!Array.isArray(cartItems)) return;
-
-        //     cartItems.forEach(function (item) {
-        //         if (item && item.name !== undefined && item.quantity !== undefined) {
-        //             const $li = $("<li>").text(`${item.name}, ${item.quantity}`);
-        //             $list.append($li);
-        //         }
-        //     });
-        // }
-
-        // $("#rm_app").on("click", function () {
-        //     const data = new URLSearchParams();
-        //     data.append("productName", "apple");
-        //     data.append("productQty", -1);
-
-        //     fetch("cart_item.php", {
-        //         method: "POST",
-        //         headers: {
-        //             "Accept": "application/json"
-        //         },
-        //         body: data
-        //     })
-        //     .then(function (response) {
-        //         if (!response.ok) {
-        //             throw new Error("HTTP error: " + response.status);
-        //         }
-        //         return response.json();
-        //     })
-        //     .then(function (result) {
-        //         renderCart(result.cart);
-        //     })
-        //     .catch(function (err) {
-        //         console.error("Fetch error:", err);
-        //     });
-        // });
-    </script>
+    
 </body>
 </html>

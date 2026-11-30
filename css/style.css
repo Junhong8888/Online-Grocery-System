@@ -200,7 +200,7 @@ main {
     left: 0;
 }
 
-#prod_input{
+#prod_input {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
@@ -209,17 +209,20 @@ main {
     margin-top: 0.5rem;
 }
 
-#prod_input span{
-    font-size: 1rem;
-    font-weight: bolder;
-    margin: 0;
-}
-
 #option{
     display: flex;
     flex-direction: row;
-    justify-content: flex-start;
+    align-items: flex-start;
     gap: 8px;
+    flex-shrink: 0;
+}
+
+
+#prod_input span {
+    font-size: 1rem;
+    font-weight: bolder;
+    white-space: nowrap;
+    margin: 0;
 }
 
 #del {
@@ -233,6 +236,7 @@ main {
 
 #del:hover{
     opacity: 0.35;
+    cursor: pointer;
 }
 
 /* Modal Footer */
@@ -247,7 +251,7 @@ span {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin: 1rem;
+    margin: 0.5rem;
 }
 
 .modal-footer button {  

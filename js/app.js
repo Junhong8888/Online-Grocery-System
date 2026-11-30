@@ -18,6 +18,15 @@ $(window).on("click", (e) => {
   }
 });
 
+$(".submit").click(function(){
+            let product_id = $(input[product_id]).val();
+            let productQty = $(input[productQty]).val();
+            $.post("_head.php",{
+                "product_id" : product_id,
+                "productQty": productQty
+            })
+})
+
 // ============================================================================
 // Page Load (jQuery)
 // ============================================================================
