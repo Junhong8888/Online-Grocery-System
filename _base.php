@@ -5,23 +5,6 @@
 date_default_timezone_set('Asia/Kuala_Lumpur');
 session_start();
 
-// ============================================================================
-// PDO Initialization
-// ============================================================================
-
-$host     = 'localhost';
-$user     = 'root';
-$password = '';
-$dbname   = 'online_grocery_db';
-
-$dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
-
-$pdo = new PDO($dsn, $user, $password, [
-    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    PDO::ATTR_EMULATE_PREPARES   => false,
-]);
-
 
 
 // ============================================================================
@@ -337,13 +320,31 @@ function auth(...$roles) {
     redirect('/login.php');
 }
 
+// Get shopping cart
+function get_cart() {
+    return $_SESSION['cart'] ?? [];
+}
+
+// Set shopping cart
+function set_cart($cart = []) {
+    $_SESSION['cart'] = $cart;
+}
+
 // ============================================================================
 // Database Setups and Functions
 // ============================================================================
 
-// Global PDO object
-$_db = new PDO('mysql:dbname=db7', 'root', '', [
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ,
+$host     = 'localhost';
+$user     = 'root';
+$password = '';
+$dbname   = 'online_grocery_db';
+
+$dsn = "mysql:host=$host;dbname=$dbname;charset=utf8mb4";
+
+$pdo = new PDO($dsn, $user, $password, [
+    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    PDO::ATTR_EMULATE_PREPARES   => false,
 ]);
 
 // Is unique?
@@ -361,6 +362,5 @@ function is_exists($value, $table, $field) {
     $stm->execute([$value]);
     return $stm->fetchColumn() > 0;
 }
-
 
 ?>

@@ -1,5 +1,5 @@
 <?php
-require '_base.php';
+require '../_base.php';
 
 $message = '';
 $error   = '';
@@ -48,13 +48,13 @@ if (is_post()) {
             }
             $message = 'Added ' . $productQty . ' x ' . $product['product_name'] . ' to cart.';
         }
-
+        temp('info', 'Record inserted');
         redirect();
     }
 }
 ?>
 
-<?php require "_head.php" ?>
+<?php require "../_head.php" ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
