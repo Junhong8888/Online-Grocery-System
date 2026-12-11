@@ -79,7 +79,7 @@ function require_admin() {
     if (!$db_user || strcasecmp($db_user['role'], 'Admin') !== 0) {
         $_SESSION['role'] = $db_user['role'] ?? 'Member';
         http_response_code(403);
-        redirect('index.php?error=unauthorized');
+        redirect('/index.php?error=unauthorized');
     }
 
     $_SESSION['role'] = $db_user['role'];
@@ -289,7 +289,7 @@ function err($key) {
 // ============================================================================
 
 // Global user object
-$_user = $_SESSION['user'] ?? null;
+$user_id = (int) ($_SESSION['user_id'] ?? 0);
 
 // Login user
 function login($user, $url = '/') {
@@ -320,6 +320,12 @@ function auth(...$roles) {
     redirect('/login.php');
 }
 
+
+
+//==============================
+//          End 
+//==============================
+
 // Get shopping cart
 function get_cart() {
     return $_SESSION['cart'] ?? [];
@@ -349,16 +355,16 @@ $pdo = new PDO($dsn, $user, $password, [
 
 // Is unique?
 function is_unique($value, $table, $field) {
-    global $_db;
-    $stm = $_db->prepare("SELECT COUNT(*) FROM $table WHERE $field = ?");
+    global $pdo;
+    $stm = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $field = ?");
     $stm->execute([$value]);
     return $stm->fetchColumn() == 0;
 }
 
 // Is exists?
 function is_exists($value, $table, $field) {
-    global $_db;
-    $stm = $_db->prepare("SELECT COUNT(*) FROM $table WHERE $field = ?");
+    global $pdo;
+    $stm = $pdo->prepare("SELECT COUNT(*) FROM $table WHERE $field = ?");
     $stm->execute([$value]);
     return $stm->fetchColumn() > 0;
 }

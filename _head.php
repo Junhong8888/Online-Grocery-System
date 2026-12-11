@@ -136,7 +136,7 @@
 
    <header>
         <nav>
-            <a href="index.php" id="logo">Willem Mart</a>
+            <a href="/index.php" id="logo">Willem Mart</a>
             <input type="search" name="searchBar" id="searchBar" placeholder="Search products...">
             <a id="modalBtn" class="button"><img src="/images/cart.png" alt="cart" id="cart"></a>
 
@@ -179,11 +179,11 @@
                 <?php endif; ?>
 
                 <?php if (isset($_SESSION['user_id'])): ?>
-                    <a href="profile.php" class="btn-login">Profile</a>
-                    <a href="logout.php" class="btn-register">Log Out</a>
+                    <a href="/user/profile.php" class="btn-login">Profile</a>
+                    <a href="/logout.php" class="btn-register">Log Out</a>
                 <?php else: ?>
-                    <a href="login.php" id="loginBtn" class="btn-login">Log In</a>
-                    <a href="register.php" id="registerBtn" class="btn-register">Register</a>
+                    <a href="/login.php" id="loginBtn" class="btn-login">Log In</a>
+                    <a href="/user/register.php" id="registerBtn" class="btn-register">Register</a>
                 <?php endif; ?>
             </div>
         </nav>

@@ -1,6 +1,6 @@
 <?php
-require '_base.php';
-require 'member.php';
+require '../_base.php';
+require '../member.php';
 
 if (Member::isLoggedIn()) {
     redirect('index.php');
@@ -27,11 +27,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         $memberModel->register($_POST);
-        redirect('login.php?registered=1');
+        redirect('../login.php?registered=1');
     }
 }
 ?>
-<?php require '_head.php'; ?>
+<?php require '../_head.php'; ?>
 
 <div class="auth-wrapper">
     <div class="auth-card">
@@ -132,7 +132,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <div class="auth-footer">
-            Already have an account? <a href="login.php">Log in here</a>
+            Already have an account? <a href="../login.php">Log in here</a>
         </div>
     </div>
 </div>
@@ -145,4 +145,4 @@ function toggleAdminCode() {
 }
 </script>
 
-<?php require '_foot.php'; ?>
+<?php require '../_foot.php'; ?>

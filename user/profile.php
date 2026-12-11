@@ -1,5 +1,5 @@
 <?php
-require '_base.php';
+require '../_base.php';
 require_login();
 
 $id = (int)$_SESSION['user_id'];
@@ -107,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<?php require '_head.php'; ?>
+<?php require '../_head.php'; ?>
 
 <div class="auth-wrapper">
     <div class="auth-card" style="max-width: 540px;">
@@ -182,12 +182,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <div class="auth-footer">
             <?php if (is_admin()): ?>
-                <a href="admin_members.php">Manage Members</a> &bull;
+                <a href="/admin_members.php">Manage Members</a> &bull;
             <?php endif; ?>
-            <a href="index.php">Back to Home</a> &bull;
-            <a href="logout.php">Log Out</a>
+            <a href="../index.php">Back to Home</a> &bull;
+            <a href="../logout.php">Log Out</a>
         </div>
     </div>
 </div>
 
-<?php require '_foot.php'; ?>
+<?php require '../_foot.php'; ?>

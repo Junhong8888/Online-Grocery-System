@@ -2,7 +2,7 @@
 require '_base.php';
 
 if (is_logged_in()) {
-    redirect(is_admin() ? 'admin_members.php' : 'index.php');
+    redirect(is_admin() ? '/admin_members.php' : '/index.php');
 }
 
 $error = '';
@@ -76,8 +76,8 @@ if (is_post()) {
         </form>
 
         <div class="auth-footer">
-            <a href="reset_password.php">Forgot Password?</a> &bull;
-            <a href="register.php">Create an Account</a>
+            <a href="/user/reset_password.php">Forgot Password?</a> &bull;
+            <a href="/user/register.php">Create an Account</a>
         </div>
     </div>
 </div>

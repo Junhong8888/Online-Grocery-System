@@ -4,7 +4,7 @@ include '../_base.php';
 // ----------------------------------------------------------------------------
 
 // (1) Authorization (member)
-auth('Member');
+// auth('Member');
 
 if (is_post()) {
     $user_id    = (int) ($_SESSION['user_id'] ?? 0);

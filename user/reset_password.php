@@ -1,5 +1,5 @@
 <?php
-require '_base.php';
+require '../_base.php';
 
 if (is_logged_in()) {
     redirect('index.php');
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
-<?php require '_head.php'; ?>
+<?php require '../_head.php'; ?>
 
 <div class="auth-wrapper">
     <div class="auth-card" style="max-width: 440px;">
@@ -99,9 +99,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <div class="auth-footer">
-            <a href="login.php">&larr; Back to Login</a>
+            <a href="/login.php">&larr; Back to Login</a>
         </div>
     </div>
 </div>
 
-<?php require '_foot.php'; ?>
+<?php require '../_foot.php'; ?>

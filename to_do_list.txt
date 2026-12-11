@@ -40,7 +40,7 @@ Member 2 (Product Catalog & Admin):
     [ ] Build Product CRUD operations (Create, Read, Update, Delete) for Admin.
     [ ] Implement Product Photo Upload for admin management.
 Member 3 (Cart, Checkout & Orders):
-    [ ] Build the Checkout workflow and Order Creation logic (transferring cart items to orders and order_items tables).
+    [/] Build the Checkout workflow and Order Creation logic (transferring cart items to orders and order_items tables).
 Member 4 (Member Maintenance & Security):
     [ ] Audit all member-related forms to ensure robust server-side security           
         validations and error messages.
