@@ -24,7 +24,7 @@ require '_base.php';
                 <a href="#" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none; background-color: #0f172a;">
                     Product Listing
                 </a>
-                <a href="#" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none; background-color: #0f172a;">
+                <a href="/order/history.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none; background-color: #0f172a;">
                     Order History
                 </a>
             </div>

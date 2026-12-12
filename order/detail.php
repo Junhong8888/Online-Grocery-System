@@ -4,87 +4,100 @@ include '../_base.php';
 // ----------------------------------------------------------------------------
 
 // (1) Authorization (member)
-// TODO
-auth('Member');
+
 
 // (2) Return order (based on id) belong to the user
-// TODO
-$id = req('id');
-$stm = $_db->prepare('SELECT * FROM `order` WHERE id = ? AND user_id = ?');
-$stm->execute([$id,$_user->id]);
+$id = req('order_id');
+$stm = $pdo->prepare('SELECT * FROM `orders` WHERE order_id = ? AND user_id = ?');
+$stm->execute([$id,$user_id]);
 $o = $stm -> fetch();
 if(!$o) redirect('history.php');
+
 // (3) Return items (and products) belong to the order
-// TODO
-$stm = $_db->prepare('SELECT i.*,p.name,p.photo FROM item AS i,product AS p WHERE i.product_id = p.id AND i.order_id = ?');
+$stm = $pdo->prepare('SELECT i.*,p.product_name,p.product_image FROM order_items AS i,products AS p WHERE i.product_id = p.product_id AND i.order_id = ? GROUP BY i.order_item_id');
 $stm->execute([$id]);
 $arr = $stm->fetchAll();
+$count = 0;
 
 // ----------------------------------------------------------------------------
 
 $_title = 'Order | Detail';
 include '../_head.php';
 ?>
-
 <style>
-    .popup {
-        width: 100px;
-        height: 100px;
+    .form label{
+       display: inline-block;
+        width: 110px;
+        padding: 4px 12px;
+        border: 1px solid grey;
+        box-sizing: border-box;
+        text-align: left;
+        margin: 4px 0;
     }
+
 </style>
 
-<form class="form">
-    <label>Order Id</label>
-    <b><?= $o->id ?></b>
-    <br>
+<div class="auth-wrapper">
+    <div class="auth-card orders-card">
+        <form class="form">
+            <label>Order ID</label>
+            <b><?= $o["order_id"] ?></b>
+            <br>
 
-    <label>Datetime</label>
-    <div><?= $o->datetime ?></div>
-    <br>
+            <label>Date Time</label>
+            <?= $o["order_date"] ?>
+            <br>
 
-    <label>Count</label>
-    <div><?= $o->count ?></div>
-    <br>
+            <label>Count</label>
+            <?php 
+                foreach($arr as $oi){
+                    $count += $oi["quantity"];
+                }
+            ?>
+            <?= $count ?>
+            
+            <br>
 
-    <label>Total</label>
-    <div>RM <?= $o->total ?></div>
-    <br>
-</form>
+            <label>Total</label>
+            RM <?= $o["total_amount"] ?>
+            <br>
 
-<p><?= count($arr) ?> item(s)</p>
+            <p><?= count($arr) ?> item(s)</p>
+        </form>
 
-<table class="table">
-    <tr>
-        <th>Product Id</th>
-        <th>Product Name</th>
-        <th>Price (RM)</th>
-        <th>Unit</th>
-        <th>Subtotal (RM)</th>
-    </tr>
 
-    <?php foreach ($arr as $i): ?>
-    <tr>
-        <td><?= $i->product_id ?></td>
-        <td><?= $i->name ?></td>
-        <td class="right"><?= $i->price ?></td>
-        <td class="right"><?= $i->unit ?></td>
-        <td class="right">
-            <?= $i->subtotal ?>
-            <img src="/products/<?= $i->photo ?>" class="popup">
-        </td>
-    </tr>
-    <?php endforeach ?>
 
-    <tr>
-        <th colspan="3"></th>
-        <th class="right"><?= $o->count ?></th>
-        <th class="right"><?= $o->total ?></th>
-    </tr>
-</table>
+        <table class="table">
+            <tr>
+                <th>Product Id</th>
+                <th>Product Name</th>
+                <th>Price (RM)</th>
+                <th>Unit</th>
+                <th>Subtotal (RM)</th>
+            </tr>
 
-<p>
-    <button data-get="history.php">History</button>
-</p>
+            <?php foreach ($arr as $i): ?>
+            <tr>
+                <td><?= $i["product_id"] ?></td>
+                <td><?= $i["product_name"] ?></td>
+                <td><?= $i["unit_price"] ?></td>
+                <td><?= $i["quantity"] ?></td>
+                <td>
+                    <?= $i["unit_price"] * $i["quantity"] ?>
+                    <div class="popup">
+                    <img src="/products/<?= $i["product_image"] ?>">
+                    </div>
+                </td>
+            </tr>
+            <?php endforeach ?>
 
+            
+        </table>
+
+        <p>
+            <button data-get="history.php">History</button>
+        </p>
+    </div>
+</div>
 <?php
 include '../_foot.php';
