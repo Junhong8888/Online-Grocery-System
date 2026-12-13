@@ -23,10 +23,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
     // ------------------------------------------------------------------------
-    // Action 1: Update Profile Details (Full Name & Phone Number)
+    // Action 1: Update Profile Details (Full Name, Email & Phone Number)
     // ------------------------------------------------------------------------
     if ($action === 'update_profile') {
         $full_name    = trim($_POST['full_name'] ?? '');
+        $email        = trim($_POST['email'] ?? '');
         $phone_number = trim($_POST['phone_number'] ?? '');
 
         if ($full_name === '') {
@@ -37,17 +38,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors['full_name'] = 'Full name can only contain letters, spaces, dots, hyphens, or apostrophes.';
         }
 
+        if ($email === '') {
+            $errors['email'] = 'Email address is required.';
+        } elseif (!is_email($email)) {
+            $errors['email'] = 'Please enter a valid email address.';
+        } elseif (strlen($email) > 100) {
+            $errors['email'] = 'Email address must not exceed 100 characters.';
+        } else {
+            $chk = $pdo->prepare("SELECT COUNT(*) FROM users WHERE email = ? AND user_id != ?");
+            $chk->execute([$email, $id]);
+            if ($chk->fetchColumn() > 0) {
+                $errors['email'] = 'This email is already registered by another account.';
+            }
+        }
+
         if ($phone_number !== '' && !preg_match('/^[0-9+\-\s]{7,20}$/', $phone_number)) {
             $errors['phone_number'] = 'Phone number must be 7–20 characters (digits, spaces, +, or -).';
         }
 
         if (empty($errors)) {
             $phoneValue = ($phone_number !== '') ? $phone_number : null;
-            $upd = $pdo->prepare("UPDATE users SET full_name = ?, phone_number = ? WHERE user_id = ?");
-            $upd->execute([$full_name, $phoneValue, $id]);
+            $upd = $pdo->prepare("UPDATE users SET full_name = ?, email = ?, phone_number = ? WHERE user_id = ?");
+            $upd->execute([$full_name, $email, $phoneValue, $id]);
 
             $_SESSION['full_name'] = $full_name;
             $user['full_name']     = $full_name;
+            $user['email']         = $email;
             $user['phone_number']  = $phoneValue;
             $msg = 'Profile details updated successfully.';
         }
@@ -168,6 +184,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </div>
 
             <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email"
+                       class="<?= isset($errors['email']) ? 'input-error' : '' ?>"
+                       value="<?= encode($user['email']) ?>" required>
+                <?php if (isset($errors['email'])): ?>
+                    <p class="field-error"><?= encode($errors['email']) ?></p>
+                <?php endif; ?>
+            </div>
+
+            <div class="form-group">
                 <label for="phone_number">Phone Number (Optional)</label>
                 <input type="text" id="phone_number" name="phone_number" placeholder="012-3456789"
                        class="<?= isset($errors['phone_number']) ? 'input-error' : '' ?>"
@@ -181,6 +207,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <div class="auth-footer">
+            <a href="change_password.php">Change Password</a> &bull;
             <?php if (is_admin()): ?>
                 <a href="/admin_members.php">Manage Members</a> &bull;
             <?php endif; ?>

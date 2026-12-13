@@ -8,7 +8,28 @@ if (is_logged_in()) {
 $error = '';
 $email = '';
 
-if (is_post()) {
+// Self-study feature: Temporary Login Blocking after 3 failed attempts
+$max_attempts  = 3;
+$lock_duration = 60; // Lock for 60 seconds (1 minute) after 3 failed attempts
+
+if (!isset($_SESSION['login_attempts'])) {
+    $_SESSION['login_attempts'] = 0;
+}
+if (!isset($_SESSION['login_lock_until'])) {
+    $_SESSION['login_lock_until'] = 0;
+}
+
+// Check if currently locked out
+$remaining_lock = $_SESSION['login_lock_until'] - time();
+if ($remaining_lock > 0) {
+    $error = "Too many failed login attempts. Account temporarily locked for {$remaining_lock} second(s).";
+} elseif ($_SESSION['login_lock_until'] > 0) {
+    // Lock period has expired, reset counter
+    $_SESSION['login_attempts']   = 0;
+    $_SESSION['login_lock_until'] = 0;
+}
+
+if (is_post() && $remaining_lock <= 0) {
     verify_csrf();
 
     $email    = post('email', '');
@@ -24,6 +45,10 @@ if (is_post()) {
         $user = $stmt->fetch();
 
         if ($user && password_verify($password, $user['password_hash'])) {
+            // Reset failed login tracking on success
+            $_SESSION['login_attempts']   = 0;
+            $_SESSION['login_lock_until'] = 0;
+
             session_regenerate_id(true);
 
             $_SESSION['user_id']       = $user['user_id'];
@@ -34,7 +59,15 @@ if (is_post()) {
 
             redirect(strcasecmp($user['role'], 'Admin') === 0 ? 'admin_members.php' : 'index.php');
         } else {
-            $error = 'Invalid email or password.';
+            $_SESSION['login_attempts']++;
+            $attempts_left = $max_attempts - $_SESSION['login_attempts'];
+
+            if ($attempts_left <= 0) {
+                $_SESSION['login_lock_until'] = time() + $lock_duration;
+                $error = "Too many failed login attempts. Account temporarily locked for {$lock_duration} second(s).";
+            } else {
+                $error = "Invalid email or password. {$attempts_left} attempt(s) remaining before temporary lock.";
+            }
         }
     }
 }
