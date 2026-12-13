@@ -2,15 +2,15 @@
 require '_base.php';
 
 if (is_logged_in()) {
-    redirect(is_admin() ? '/admin_members.php' : '/index.php');
+    redirect(is_admin() ? 'admin_members.php' : 'index.php');
 }
 
 $error = '';
 $email = '';
 
-// Self-study feature: Temporary Login Blocking after 3 failed attempts
+// Self-study Feature 1: Temporary Login Blocking after 3 failed attempts
 $max_attempts  = 3;
-$lock_duration = 60; // Lock for 60 seconds (1 minute) after 3 failed attempts
+$lock_duration = 60; // Lock for 60 seconds after 3 failed attempts
 
 if (!isset($_SESSION['login_attempts'])) {
     $_SESSION['login_attempts'] = 0;
@@ -19,12 +19,10 @@ if (!isset($_SESSION['login_lock_until'])) {
     $_SESSION['login_lock_until'] = 0;
 }
 
-// Check if currently locked out
 $remaining_lock = $_SESSION['login_lock_until'] - time();
 if ($remaining_lock > 0) {
     $error = "Too many failed login attempts. Account temporarily locked for {$remaining_lock} second(s).";
 } elseif ($_SESSION['login_lock_until'] > 0) {
-    // Lock period has expired, reset counter
     $_SESSION['login_attempts']   = 0;
     $_SESSION['login_lock_until'] = 0;
 }
@@ -45,7 +43,6 @@ if (is_post() && $remaining_lock <= 0) {
         $user = $stmt->fetch();
 
         if ($user && password_verify($password, $user['password_hash'])) {
-            // Reset failed login tracking on success
             $_SESSION['login_attempts']   = 0;
             $_SESSION['login_lock_until'] = 0;
 
@@ -109,8 +106,8 @@ if (is_post() && $remaining_lock <= 0) {
         </form>
 
         <div class="auth-footer">
-            <a href="/user/reset_password.php">Forgot Password?</a> &bull;
-            <a href="/user/register.php">Create an Account</a>
+            <a href="user/reset_password.php">Forgot Password?</a> &bull;
+            <a href="user/register.php">Create an Account</a>
         </div>
     </div>
 </div>

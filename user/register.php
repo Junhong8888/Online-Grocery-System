@@ -3,7 +3,7 @@ require '../_base.php';
 require '../member.php';
 
 if (Member::isLoggedIn()) {
-    redirect('index.php');
+    redirect('../index.php');
 }
 
 $memberModel  = new Member($pdo);
@@ -26,8 +26,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $errors = $memberModel->validateRegistration($_POST);
 
     if (empty($errors)) {
-        $memberModel->register($_POST);
-        redirect('../login.php?registered=1');
+        // Self-study Feature: User Email Verification (Email)
+        $otp_code = (string)random_int(100000, 999999);
+
+        $_SESSION['pending_registration'] = [
+            'data'       => $_POST,
+            'email'      => $email,
+            'code'       => $otp_code,
+            'expires_at' => time() + 600, // Valid for 10 minutes
+        ];
+
+        // Attempt to send verification email via PHP mail()
+        $subject = 'Willem Mart - Email Verification Code';
+        $message = "Hello {$full_name},\n\nYour email verification code is: {$otp_code}\nThis code will expire in 10 minutes.\n\nThank you,\nWillem Mart Team";
+        $headers = "From: no-reply@willemmart.local\r\nContent-Type: text/plain; charset=UTF-8";
+        @mail($email, $subject, $message, $headers);
+
+        redirect('verify_email.php');
     }
 }
 ?>
