@@ -8,11 +8,37 @@ if (is_post()) {
     //verify_csrf();
     $product_id = (int) post('product_id', 0);
     $productQty = (int) post('productQty', 0);
+    $price      = (int) post('product_price',0);
     $user_id    = (int) ($_SESSION['user_id'] ?? 0);
 
-    if ($user_id <= 0 || $product_id <= 0 || $productQty <= 0) {
+
+    if ($product_id <= 0 || $productQty <= 0) {
         http_response_code(400);
         $error = 'Invalid product or quantity.';
+    } elseif($user_id <= 0){
+        $checkStmt = $pdo->prepare('SELECT product_id, product_name, stock_quantity FROM products WHERE product_id = ?');
+        $checkStmt->execute([$product_id]);
+        $product = $checkStmt->fetch();
+
+        if (!$product) {
+            http_response_code(404);
+            $error = 'Product not found.';
+        } else {
+            $stockQty   = (int) $product['stock_quantity'];
+            $cart       = get_cart();
+            $currentQty = (is_array($cart) && isset($cart[$product_id])) ? (int) $cart[$product_id] : 0;
+            $newQty     = min(10, $currentQty + $productQty);
+
+            if ($newQty > $stockQty) {
+                temp('info', 'Only ' . $stockQty . ' left in stock for ' . $product['product_name'] . '.');
+                redirect();
+            }
+
+            update_cart($product_id, $newQty);
+            temp('info', 'Added ' . $productQty . ' x ' . $product['product_name'] . ' to cart.');
+            redirect();
+
+        }
     } else {
         $checkStmt = $pdo->prepare('SELECT product_id, product_name, stock_quantity FROM products WHERE product_id = ?');
         $checkStmt->execute([$product_id]);
@@ -89,6 +115,7 @@ if (is_post()) {
         <figcaption>Cameron Highland Broccoli 500g</figcaption>
         <form action="" method="post">
             <input type="hidden" name="product_id" value="1">
+            <input type="hidden" name="product_price" value="20">
             <input type="hidden" name="productName">
             <!-- <input type="number" name="productQty" id="productQty" min="1" max="20"> -->
              <select name="productQty" id="productQty">

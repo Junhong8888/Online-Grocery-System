@@ -14,8 +14,11 @@ require '_base.php';
 
             <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 20px;">
                 <?php if (is_admin()): ?>
-                    <a href="admin_members.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
+                    <a href="/admin_members.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
                         Manage Members
+                    </a>
+                    <a href="/admin_order.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
+                        Manage Order
                     </a>
                 <?php endif; ?>
                 <a href="user/profile.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none; background-color: #0f172a;">

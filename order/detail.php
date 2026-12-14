@@ -7,6 +7,9 @@ include '../_base.php';
 
 
 // (2) Return order (based on id) belong to the user
+if(is_admin()){
+    $user_id = req('user_id');
+}
 $id = req('order_id');
 $stm = $pdo->prepare('SELECT * FROM `orders` WHERE order_id = ? AND user_id = ?');
 $stm->execute([$id,$user_id]);
@@ -93,10 +96,11 @@ include '../_head.php';
 
             
         </table>
-
+        <?php if(is_member()):?>
         <p>
             <button data-get="history.php">History</button>
         </p>
+        <<?php endif; ?>
     </div>
 </div>
 <?php

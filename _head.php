@@ -1,119 +1,177 @@
-<?php 
+<?php
+    $user_id = (int) ($_SESSION['user_id'] ?? 0);
+
+    // Helper: recalculate total for guest session cart [product_id => qty] or member DB cart
+    $getCartTotal = function (PDO $pdo, int $uid): float {
+        if ($uid > 0) {
+            $st = $pdo->prepare(
+                'SELECT COALESCE(SUM(ci.quantity * p.price), 0)
+                 FROM cart_items ci JOIN products p ON p.product_id = ci.product_id
+                 WHERE ci.user_id = ?'
+            );
+            $st->execute([$uid]);
+            return (float) $st->fetchColumn();
+        }
+        $cart = get_cart();
+        if (!is_array($cart) || empty($cart)) return 0.0;
+        $ids = array_map('intval', array_keys($cart));
+        $in  = implode(',', array_fill(0, count($ids), '?'));
+        $st  = $pdo->prepare("SELECT product_id, price FROM products WHERE product_id IN ($in)");
+        $st->execute($ids);
+        $prices = $st->fetchAll(PDO::FETCH_KEY_PAIR);
+        $sum = 0.0;
+        foreach ($cart as $pid => $qty) {
+            if (isset($prices[(int) $pid])) $sum += ((int) $qty) * ((float) $prices[(int) $pid]);
+        }
+        return $sum;
+    };
+
     if (is_post()) {
-        $action  = post('action', '');
-        $user_id = (int) ($_SESSION['user_id'] ?? 0);
+        $action = post('action', '');
 
         if ($action === 'DELETE') {
-            if (ob_get_level()) {
-                ob_clean();
-            }
+            if (ob_get_level()) ob_clean();
             header('Content-Type: application/json; charset=utf-8');
 
             $cart_item_id = (int) post('cart_item_id', 0);
-            if ($user_id <= 0 || $cart_item_id <= 0) {
+            if ($cart_item_id <= 0) {
                 http_response_code(400);
                 echo json_encode(['ok' => false, 'message' => 'Invalid cart item.']);
                 exit;
             }
 
-            $rm_stat = $pdo->prepare('DELETE FROM cart_items WHERE cart_item_id = ? AND user_id = ?');
-            $rm_stat->execute([$cart_item_id, $user_id]);
-
-            $totalStmt = $pdo->prepare(
-                'SELECT COALESCE(SUM(ci.quantity * p.price), 0)
-                 FROM cart_items ci
-                 JOIN products p ON p.product_id = ci.product_id
-                 WHERE ci.user_id = ?'
-            );
-            $totalStmt->execute([$user_id]);
-            $cartTotal = (float) $totalStmt->fetchColumn();
+            if ($user_id <= 0) {
+                update_cart($cart_item_id, 0); // here cart_item_id is product_id for guest
+            } else {
+                $rm_stat = $pdo->prepare('DELETE FROM cart_items WHERE cart_item_id = ? AND user_id = ?');
+                $rm_stat->execute([$cart_item_id, $user_id]);
+            }
 
             http_response_code(200);
             echo json_encode([
                 'ok'         => true,
-                'cart_total' => number_format($cartTotal, 2, '.', '')
+                'cart_total' => number_format($getCartTotal($pdo, $user_id), 2, '.', '')
             ]);
             exit;
         }
 
         if ($action === 'UPDATE') {
-            if (ob_get_level()) {
-                ob_clean();
-            }
+            if (ob_get_level()) ob_clean();
             header('Content-Type: application/json; charset=utf-8');
 
             $cart_item_id = (int) post('cart_item_id', 0);
             $quantity     = (int) post('quantity', -1);
 
-            if ($user_id <= 0 || $cart_item_id <= 0 || $quantity < 0) {
+            if ($cart_item_id <= 0 || $quantity < 0) {
                 http_response_code(400);
                 echo json_encode(['ok' => false, 'message' => 'Invalid cart item or quantity.']);
                 exit;
             }
 
-            $itemStmt = $pdo->prepare(
-                'SELECT ci.cart_item_id, p.price, p.stock_quantity
-                FROM cart_items ci
-                JOIN products p ON p.product_id = ci.product_id
-                WHERE ci.cart_item_id = ? AND ci.user_id = ?'
-            );
-            $itemStmt->execute([$cart_item_id, $user_id]);
-            $row = $itemStmt->fetch();
-
-            if (!$row) {
-                http_response_code(404);
-                echo json_encode(['ok' => false, 'message' => 'Cart item not found.']);
-                exit;
-            }
-
-            if ($quantity === 0) {
-                $delStmt = $pdo->prepare('DELETE FROM cart_items WHERE cart_item_id = ? AND user_id = ?');
-                $delStmt->execute([$cart_item_id, $user_id]);
-                $subtotal = 0.0;
-            } else {
-                if ($quantity > (int) $row['stock_quantity']) {
+            if ($user_id <= 0) {
+                // For guests, cart_item_id holds product_id
+                $st = $pdo->prepare('SELECT price, stock_quantity FROM products WHERE product_id = ?');
+                $st->execute([$cart_item_id]);
+                $prod = $st->fetch();
+                if (!$prod) {
+                    http_response_code(404);
+                    echo json_encode(['ok' => false, 'message' => 'Product not found.']);
+                    exit;
+                }
+                if ($quantity > (int) $prod['stock_quantity']) {
                     http_response_code(400);
-                    echo json_encode([
-                        'ok' => false,
-                        'message' => 'Only ' . (int) $row['stock_quantity'] . ' left in stock.'
-                    ]);
+                    echo json_encode(['ok' => false, 'message' => 'Only ' . (int) $prod['stock_quantity'] . ' left in stock.']);
+                    exit;
+                }
+                update_cart($cart_item_id, $quantity);
+                $actualQty = (int) (get_cart()[$cart_item_id] ?? 0);
+                $subtotal  = $actualQty * (float) $prod['price'];
+            } else {
+                $itemStmt = $pdo->prepare(
+                    'SELECT ci.cart_item_id, p.price, p.stock_quantity
+                     FROM cart_items ci JOIN products p ON p.product_id = ci.product_id
+                     WHERE ci.cart_item_id = ? AND ci.user_id = ?'
+                );
+                $itemStmt->execute([$cart_item_id, $user_id]);
+                $row = $itemStmt->fetch();
+
+                if (!$row) {
+                    http_response_code(404);
+                    echo json_encode(['ok' => false, 'message' => 'Cart item not found.']);
                     exit;
                 }
 
-                $updStmt = $pdo->prepare('UPDATE cart_items SET quantity = ? WHERE cart_item_id = ? AND user_id = ?');
-                $updStmt->execute([$quantity, $cart_item_id, $user_id]);
-                $subtotal = $quantity * (float) $row['price'];
+                if ($quantity === 0) {
+                    $delStmt = $pdo->prepare('DELETE FROM cart_items WHERE cart_item_id = ? AND user_id = ?');
+                    $delStmt->execute([$cart_item_id, $user_id]);
+                    $subtotal = 0.0;
+                } else {
+                    if ($quantity > (int) $row['stock_quantity']) {
+                        http_response_code(400);
+                        echo json_encode(['ok' => false, 'message' => 'Only ' . (int) $row['stock_quantity'] . ' left in stock.']);
+                        exit;
+                    }
+                    $updStmt = $pdo->prepare('UPDATE cart_items SET quantity = ? WHERE cart_item_id = ? AND user_id = ?');
+                    $updStmt->execute([$quantity, $cart_item_id, $user_id]);
+                    $subtotal = $quantity * (float) $row['price'];
+                }
+                $actualQty = $quantity;
             }
-
-            $totalStmt = $pdo->prepare(
-                'SELECT COALESCE(SUM(ci.quantity * p.price), 0)
-                FROM cart_items ci
-                JOIN products p ON p.product_id = ci.product_id
-                WHERE ci.user_id = ?'
-            );
-            $totalStmt->execute([$user_id]);
-            $cartTotal = (float) $totalStmt->fetchColumn();
 
             http_response_code(200);
             echo json_encode([
                 'ok'         => true,
-                'quantity'   => $quantity,
+                'quantity'   => $actualQty,
                 'subtotal'   => number_format($subtotal, 2, '.', ''),
-                'cart_total' => number_format($cartTotal, 2, '.', '')
+                'cart_total' => number_format($getCartTotal($pdo, $user_id), 2, '.', '')
             ]);
             exit;
         }
     }
 
-    // Fetch user cart item from database
-    $user_id = (int) ($_SESSION['user_id'] ?? 0);
-    $sql = 'SELECT ci.cart_item_id, ci.quantity, p.product_id,p.product_name, p.price, p.stock_quantity, p.product_image
-            FROM products p JOIN cart_items ci ON p.product_id = ci.product_id
-            WHERE ci.user_id = ?';
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute([$user_id]);
-    $carts = $stmt->fetchAll();
-    set_cart($carts);
+    // Fetch cart items: DB for members, $_SESSION['cart'] for guests
+    $carts = [];
+    if ($user_id > 0) {
+        $sql = 'SELECT ci.cart_item_id, ci.quantity, p.product_id, p.product_name, p.price, p.stock_quantity, p.product_image
+                FROM products p JOIN cart_items ci ON p.product_id = ci.product_id
+                WHERE ci.user_id = ?';
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute([$user_id]);
+        $carts = $stmt->fetchAll();
+    } else {
+        $sessionCart = get_cart();
+        if (is_array($sessionCart) && !empty($sessionCart)) {
+            // Normalize keys to positive integers
+            $normalized = [];
+            foreach ($sessionCart as $k => $v) {
+                $pid = (int) $k;
+                $qty = is_array($v) ? (int) ($v['quantity'] ?? 0) : (int) $v;
+                if ($pid > 0 && $qty > 0) {
+                    $normalized[$pid] = min(10, $qty);
+                }
+            }
+
+            if (!empty($normalized)) {
+                $ids = array_keys($normalized);
+                $in  = implode(',', array_fill(0, count($ids), '?'));
+                $stmt = $pdo->prepare(
+                    "SELECT product_id, product_name, price, stock_quantity, product_image
+                     FROM products
+                     WHERE product_id IN ($in)"
+                );
+                $stmt->execute($ids);
+                foreach ($stmt->fetchAll() as $row) {
+                    $pid = (int) $row['product_id'];
+                    $qty = $normalized[$pid] ?? 0;
+                    if ($qty > 0) {
+                        $row['cart_item_id'] = $pid;
+                        $row['quantity']     = $qty;
+                        $carts[] = $row;
+                    }
+                }
+            }
+        }
+    }
     $total = 0;
 ?>
 
@@ -167,7 +225,11 @@
                     </div>
                     <div class="modal-footer">
                         <span>Total Payment: <span>RM<span id="cart-total"><?= number_format($total, 2, '.', '') ?></span></span></span>
-                        <button data-post="/order/checkout.php">Checkout</button>
+                        <?php if ($user_id > 0): ?>
+                            <button data-post="/order/checkout.php">Checkout</button>
+                        <?php else: ?>
+                            <a href="/login.php" class="btn-login">Log in to Checkout</a>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
