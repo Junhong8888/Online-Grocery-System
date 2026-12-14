@@ -6,7 +6,7 @@ Member::requireAdmin($pdo);
 
 $userId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 if (!$userId || $userId <= 0) {
-    redirect('admin_members.php');
+    redirect('/admin_members.php');
 }
 
 $memberModel = new Member($pdo);
@@ -26,13 +26,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $member = $memberModel->getMemberById($userId);
 if (!$member) {
-    redirect('admin_members.php');
+    redirect('/admin_members.php');
 }
 ?>
 <?php require '_head.php'; ?>
 
 <h2>Member Details — #<?= encode($member['user_id']) ?></h2>
-<p><a href="admin_members.php">&larr; Back to Member List</a></p>
+<p><a href="/admin_members.php">&larr; Back to Member List</a></p>
 
 <?php if ($message !== ''): ?>
     <p style="color:green;"><?= encode($message) ?></p>

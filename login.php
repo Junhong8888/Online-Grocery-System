@@ -27,12 +27,13 @@ if (is_post()) {
             session_regenerate_id(true);
 
             $_SESSION['user_id']       = $user['user_id'];
+            merge_guest_cart_to_db($pdo,$_SESSION['user_id']);
             $_SESSION['username']      = $user['username'];
             $_SESSION['full_name']     = $user['full_name'];
             $_SESSION['role']          = $user['role'];
             $_SESSION['last_activity'] = time();
 
-            redirect(strcasecmp($user['role'], 'Admin') === 0 ? 'admin_members.php' : 'index.php');
+            redirect(strcasecmp($user['role'], 'Admin') === 0 ? '/admin_members.php' : '/index.php');
         } else {
             $error = 'Invalid email or password.';
         }
