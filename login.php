@@ -1,0 +1,85 @@
+<?php
+require '_base.php';
+
+if (is_logged_in()) {
+    redirect('/index.php');
+}
+
+$error = '';
+$email = '';
+
+if (is_post()) {
+    verify_csrf();
+
+    $email    = post('email', '');
+    $password = post('password', '');
+
+    if ($email === '' || $password === '') {
+        $error = 'Please enter both email and password.';
+    } elseif (!is_email($email)) {
+        $error = 'Please enter a valid email address.';
+    } else {
+        $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
+        $stmt->execute([$email]);
+        $user = $stmt->fetch();
+
+        if ($user && password_verify($password, $user['password_hash'])) {
+            session_regenerate_id(true);
+
+            $_SESSION['user_id']       = $user['user_id'];
+            $_SESSION['username']      = $user['username'];
+            $_SESSION['full_name']     = $user['full_name'];
+            $_SESSION['role']          = $user['role'];
+            $_SESSION['last_activity'] = time();
+
+            redirect('/index.php');
+        } else {
+            $error = 'Invalid email or password.';
+        }
+    }
+}
+?>
+<?php require '_head.php'; ?>
+
+<div class="auth-wrapper">
+    <div class="auth-card" style="max-width: 420px;">
+        <h2>Welcome Back</h2>
+        <p class="auth-subtitle">Log in to your Willem Mart account.</p>
+
+        <?php if (get('registered') !== ''): ?>
+            <div class="alert-success">Registration successful! Please log in.</div>
+        <?php endif; ?>
+
+        <?php if (get('timeout') !== ''): ?>
+            <div class="alert-error">Session expired due to inactivity. Please log in again.</div>
+        <?php endif; ?>
+
+        <?php if ($error !== ''): ?>
+            <div class="alert-error"><?= encode($error) ?></div>
+        <?php endif; ?>
+
+        <form method="post" novalidate>
+            <?= csrf_field() ?>
+
+            <div class="form-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com"
+                       value="<?= encode($email) ?>" required>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Password</label>
+                <?php html_password('password', 'placeholder="Enter your password" required') ?>
+            </div>
+
+            <button type="submit" class="btn-submit">Log In</button>
+        </form>
+
+        <div class="auth-footer">
+            <a href="/user/reset_password.php">Forgot Password?</a> &bull;
+            <a href="/user/register.php">Create an Account</a>
+        </div>
+    </div>
+</div>
+
+<?php require '_foot.php'; ?>
