@@ -381,6 +381,68 @@ function set_cart($cart = []) {
     $_SESSION['cart'] = $cart;
 }
 
+function update_cart($id, $unit) {
+    $id   = (int) $id;
+    $unit = (int) $unit;
+    $cart = get_cart();
+    if (!is_array($cart)) {
+        $cart = [];
+    }
+
+    if ($unit >= 1 && $unit <= 10 && is_exists($id, 'products', 'product_id')) {
+        $cart[$id] = $unit;
+        ksort($cart);
+    } else {
+        unset($cart[$id]);
+    }
+
+    set_cart($cart);
+}
+
+function merge_guest_cart_to_db(PDO $pdo, int $user_id): void {
+    if ($user_id <= 0 || empty($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
+        return;
+    }
+
+    $guestCart = $_SESSION['cart'];
+
+    foreach ($guestCart as $rawPid => $rawQty) {
+        $product_id = (int) $rawPid;
+        $guestQty   = is_array($rawQty) ? (int) ($rawQty['quantity'] ?? 0) : (int) $rawQty;
+
+        if ($product_id <= 0 || $guestQty <= 0) {
+            continue;
+        }
+
+        $guestQty = min(10, $guestQty);
+
+        $prodStmt = $pdo->prepare('SELECT stock_quantity FROM products WHERE product_id = ?');
+        $prodStmt->execute([$product_id]);
+        $stockQty = (int) $prodStmt->fetchColumn();
+
+        if ($stockQty <= 0) {
+            continue;
+        }
+
+        $existingStmt = $pdo->prepare('SELECT cart_item_id, quantity FROM cart_items WHERE user_id = ? AND product_id = ?');
+        $existingStmt->execute([$user_id, $product_id]);
+        $existing = $existingStmt->fetch();
+
+        if ($existing) {
+            $newQty = min($stockQty, (int) $existing['quantity'] + $guestQty);
+            $upd = $pdo->prepare('UPDATE cart_items SET quantity = ? WHERE cart_item_id = ? AND user_id = ?');
+            $upd->execute([$newQty, (int) $existing['cart_item_id'], $user_id]);
+        } else {
+            $newQty = min($stockQty, $guestQty);
+            $ins = $pdo->prepare('INSERT INTO cart_items (user_id, product_id, quantity) VALUES (?, ?, ?)');
+            $ins->execute([$user_id, $product_id, $newQty]);
+        }
+    }
+
+    unset($_SESSION['cart']);
+}
+
+
 // ============================================================================
 // Database Setups and Functions
 // ============================================================================
