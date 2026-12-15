@@ -32,8 +32,11 @@ if (is_post() && $remaining_lock <= 0) {
 
     $email    = post('email', '');
     $password = post('password', '');
+    $captcha  = post('captcha', '');
 
-    if ($email === '' || $password === '') {
+    if (!verify_captcha($captcha)) {
+        $error = 'Incorrect Captcha code. Please try again.';
+    } elseif ($email === '' || $password === '') {
         $error = 'Please enter both email and password.';
     } elseif (!is_email($email)) {
         $error = 'Please enter a valid email address.';
@@ -43,19 +46,24 @@ if (is_post() && $remaining_lock <= 0) {
         $user = $stmt->fetch();
 
         if ($user && password_verify($password, $user['password_hash'])) {
-            $_SESSION['login_attempts']   = 0;
-            $_SESSION['login_lock_until'] = 0;
+            // Check if Admin has blocked this account
+            if (($user['status'] ?? 'active') === 'blocked') {
+                $error = 'Your account has been blocked by an administrator. Please contact support.';
+            } else {
+                $_SESSION['login_attempts']   = 0;
+                $_SESSION['login_lock_until'] = 0;
 
-            session_regenerate_id(true);
+                session_regenerate_id(true);
 
-            $_SESSION['user_id']       = $user['user_id'];
-            merge_guest_cart_to_db($pdo,$_SESSION['user_id']);
-            $_SESSION['username']      = $user['username'];
-            $_SESSION['full_name']     = $user['full_name'];
-            $_SESSION['role']          = $user['role'];
-            $_SESSION['last_activity'] = time();
+                $_SESSION['user_id']       = $user['user_id'];
+                merge_guest_cart_to_db($pdo, $_SESSION['user_id']);
+                $_SESSION['username']      = $user['username'];
+                $_SESSION['full_name']     = $user['full_name'];
+                $_SESSION['role']          = $user['role'];
+                $_SESSION['last_activity'] = time();
 
-            redirect(strcasecmp($user['role'], 'Admin') === 0 ? '/admin_members.php' : '/index.php');
+                redirect(strcasecmp($user['role'], 'Admin') === 0 ? 'admin_members.php' : 'index.php');
+            }
         } else {
             $_SESSION['login_attempts']++;
             $attempts_left = $max_attempts - $_SESSION['login_attempts'];
@@ -101,6 +109,16 @@ if (is_post() && $remaining_lock <= 0) {
             <div class="form-group">
                 <label for="password">Password</label>
                 <?php html_password('password', 'placeholder="Enter your password" required') ?>
+            </div>
+
+            <div class="form-group">
+                <label for="captcha">Security Check</label>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                    <img src="captcha.php" id="captchaImg" alt="Captcha" style="border: 1px solid #ccc; border-radius: 4px;">
+                    <button type="button" onclick="document.getElementById('captchaImg').src='captcha.php?'+Date.now();"
+                            style="padding: 6px 10px; cursor: pointer;">Refresh</button>
+                </div>
+                <input type="text" id="captcha" name="captcha" placeholder="Enter the characters shown above" required>
             </div>
 
             <button type="submit" class="btn-submit">Log In</button>
