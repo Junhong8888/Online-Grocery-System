@@ -633,6 +633,33 @@ $csrf = csrf_token();
 
         </nav>
 
+        
+        <div id="simpleModal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4>My Cart</h4>
+                    <a class="closeBtn"><img src="images/cancel.png" alt="close"></a>
+                </div>
+                <div class="modal-body">
+                    <div class="cart_item">
+                        <img src="" alt="product">
+                        <p id="prod_desc">TOMATO 2KG -PEK</p>
+                        <p id="prod_price">RM10.50/Each</p>
+                        <div id="prod_input">
+                            <div id="option">
+                                <input type="number" name="prod_qty" id="prod_qty">
+                                <img src="images/delete.png" alt="delete" id="del">
+                            </div>
+                            <span>RM20.50</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <span>Total Payment: <span>RM15</span></span>
+                    <button>Checkout</button>
+                </div>
+            </div>
+        </div>
     </header>
 
 

@@ -25,9 +25,33 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $errors = $memberModel->validateRegistration($_POST);
 
+    // Verify 3rd-party Gregwar Captcha
+    if (!verify_captcha($_POST['captcha'] ?? '')) {
+        $errors['captcha'] = 'Incorrect Captcha code. Please try again.';
+    }
+
     if (empty($errors)) {
-        $memberModel->register($_POST);
-        redirect('../login.php?registered=1');
+        // User Email Verification (OTP via PHPMailer SMTP)
+        $otp_code = (string)random_int(100000, 999999);
+
+        $_SESSION['pending_registration'] = [
+            'data'       => $_POST,
+            'email'      => $email,
+            'code'       => $otp_code,
+            'expires_at' => time() + 600, // Valid for 10 minutes
+        ];
+
+        $subject = 'Willem Mart - Email Verification Code';
+        $body    = "
+            <h3>Hello " . encode($full_name) . ",</h3>
+            <p>Your Willem Mart email verification code is:</p>
+            <h2 style='letter-spacing: 4px; color: #2e7d32;'>{$otp_code}</h2>
+            <p>This code will expire in <strong>10 minutes</strong>.</p>
+            <p>Thank you,<br>Willem Mart Team</p>
+        ";
+
+        send_smtp_email($email, $full_name, $subject, $body);
+        redirect('verify_email.php');
     }
 }
 ?>
@@ -126,6 +150,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         <p class="field-error"><?= encode($errors['confirm_password']) ?></p>
                     <?php endif; ?>
                 </div>
+            </div>
+
+            <div class="form-group">
+                <label for="captcha">Security Check</label>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
+                    <img src="../captcha.php" id="captchaImg" alt="Captcha" style="border: 1px solid #ccc; border-radius: 4px;">
+                    <button type="button" onclick="document.getElementById('captchaImg').src='../captcha.php?'+Date.now();"
+                            style="padding: 6px 10px; cursor: pointer;">Refresh</button>
+                </div>
+                <input type="text" id="captcha" name="captcha" placeholder="Enter the characters shown above"
+                       class="<?= isset($errors['captcha']) ? 'input-error' : '' ?>" required>
+                <?php if (isset($errors['captcha'])): ?>
+                    <p class="field-error"><?= encode($errors['captcha']) ?></p>
+                <?php endif; ?>
             </div>
 
             <button type="submit" class="btn-submit">Create Account</button>

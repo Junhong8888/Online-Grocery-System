@@ -13,6 +13,51 @@ session_start();
 define('ADMIN_SECRET_CODE', 'WILLEM_ADMIN_2026');
 
 // ============================================================================
+// SMTP Email Configuration (PHPMailer)
+// ============================================================================
+define('SMTP_HOST', 'smtp.gmail.com');
+define('SMTP_USER', 'aacs3173@gmail.com');
+define('SMTP_PASS', 'cyvr crer runz clfo');
+define('SMTP_PORT', 587);
+
+// Verify 3rd-party Gregwar Captcha phrase
+function verify_captcha($userInput) {
+    $expected = $_SESSION['captcha_phrase'] ?? '';
+    unset($_SESSION['captcha_phrase']); // One-time use
+    return $expected !== '' && strcasecmp(trim($userInput), $expected) === 0;
+}
+
+// Send Email via PHPMailer SMTP
+function send_smtp_email($toEmail, $toName, $subject, $htmlBody) {
+    require_once __DIR__ . '/libs/PHPMailer/src/Exception.php';
+    require_once __DIR__ . '/libs/PHPMailer/src/PHPMailer.php';
+    require_once __DIR__ . '/libs/PHPMailer/src/SMTP.php';
+
+    $mail = new \PHPMailer\PHPMailer\PHPMailer(true);
+    try {
+        $mail->isSMTP();
+        $mail->Host       = SMTP_HOST;
+        $mail->SMTPAuth   = true;
+        $mail->Username   = SMTP_USER;
+        $mail->Password   = SMTP_PASS;
+        $mail->SMTPSecure = \PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
+        $mail->Port       = SMTP_PORT;
+
+        $mail->setFrom(SMTP_USER, 'Willem Mart');
+        $mail->addAddress($toEmail, $toName);
+
+        $mail->isHTML(true);
+        $mail->Subject = $subject;
+        $mail->Body    = $htmlBody;
+
+        return $mail->send();
+    } catch (\Exception $e) {
+        error_log('Mailer Error: ' . $mail->ErrorInfo);
+        return false;
+    }
+}
+
+// ============================================================================
 // CSRF Protection Helpers
 // ============================================================================
 function csrf_token() {
@@ -368,5 +413,4 @@ function is_exists($value, $table, $field) {
     $stm->execute([$value]);
     return $stm->fetchColumn() > 0;
 }
-
 ?>

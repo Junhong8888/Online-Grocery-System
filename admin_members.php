@@ -14,6 +14,12 @@ $members = $memberModel->searchMembers($search, $roleFilter);
 
 <h2>Admin — Member Listing &amp; Search</h2>
 
+<p>
+    <a href="admin_logs.php" style="display: inline-block; padding: 8px 14px; background: #333; color: #fff; text-decoration: none; border-radius: 4px;">
+        View Admin Activity Logs
+    </a>
+</p>
+
 <form method="get" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
     <input
         type="text"
@@ -49,6 +55,7 @@ $members = $memberModel->searchMembers($search, $roleFilter);
                 <th>Email</th>
                 <th>Phone</th>
                 <th>Role</th>
+                <th>Status</th>
                 <th>Action</th>
             </tr>
         </thead>
@@ -61,6 +68,11 @@ $members = $memberModel->searchMembers($search, $roleFilter);
                     <td><?= encode($m['email']) ?></td>
                     <td><?= encode($m['phone_number'] ?? '—') ?></td>
                     <td><strong><?= encode(ucfirst($m['role'])) ?></strong></td>
+                    <td>
+                        <span style="color: <?= ($m['status'] ?? 'active') === 'blocked' ? 'red' : 'green' ?>; font-weight: bold;">
+                            <?= encode(ucfirst($m['status'] ?? 'active')) ?>
+                        </span>
+                    </td>
                     <td>
                         <a href="member_detail.php?id=<?= encode($m['user_id']) ?>">View Details</a>
                     </td>

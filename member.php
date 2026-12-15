@@ -136,7 +136,7 @@ class Member
         ]);
     }
 
-    // 3. Admin Listing & Search
+    // 3. Admin Listing & Search (Updated to include status)
     public function searchMembers($search = '', $roleFilter = '')
     {
         $search     = trim($search);
@@ -146,7 +146,7 @@ class Member
             $roleFilter = '';
         }
 
-        $sql    = 'SELECT user_id, username, full_name, email, phone_number, role FROM users WHERE 1=1';
+        $sql    = 'SELECT user_id, username, full_name, email, phone_number, role, status FROM users WHERE 1=1';
         $params = [];
 
         if ($search !== '') {
@@ -194,6 +194,62 @@ class Member
 
         $stmt = $this->pdo->prepare('UPDATE users SET role = ? WHERE user_id = ?');
         $stmt->execute([$newRole, $targetUserId]);
+        return true;
+    }
+
+    // ========================================================================
+    // NEW: Admin Activity Logs & Block/Unblock Account Methods
+    // ========================================================================
+
+    public function logAdminAction($adminId, $action, $targetUserId = null, $details = '')
+    {
+        $ip   = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+        $stmt = $this->pdo->prepare(
+            'INSERT INTO admin_logs (admin_id, action, target_user_id, details, ip_address)
+             VALUES (?, ?, ?, ?, ?)'
+        );
+        return $stmt->execute([$adminId, $action, $targetUserId, $details, $ip]);
+    }
+
+    public function getAdminLogs($limit = 100)
+    {
+        $stmt = $this->pdo->prepare(
+            'SELECT l.*, 
+                    a.username AS admin_username, 
+                    t.username AS target_username
+             FROM admin_logs l
+             JOIN users a ON l.admin_id = a.user_id
+             LEFT JOIN users t ON l.target_user_id = t.user_id
+             ORDER BY l.created_at DESC
+             LIMIT ?'
+        );
+        $stmt->bindValue(1, (int)$limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function toggleUserStatus($targetUserId, $newStatus, $currentAdminId)
+    {
+        $newStatus = strtolower(trim($newStatus));
+        if (!in_array($newStatus, ['active', 'blocked'], true)) {
+            return 'Invalid status selected.';
+        }
+
+        if ((int)$targetUserId === (int)$currentAdminId) {
+            return 'Security check: You cannot block your own account.';
+        }
+
+        $stmt = $this->pdo->prepare('UPDATE users SET status = ? WHERE user_id = ?');
+        $stmt->execute([$newStatus, $targetUserId]);
+
+        $actionLabel = ($newStatus === 'blocked') ? 'BLOCK_USER' : 'UNBLOCK_USER';
+        $this->logAdminAction(
+            $currentAdminId,
+            $actionLabel,
+            $targetUserId,
+            "Changed account status to '{$newStatus}' for User #{$targetUserId}"
+        );
+
         return true;
     }
 
