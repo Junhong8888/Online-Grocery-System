@@ -2,7 +2,7 @@
 require '../_base.php';
 
 if (is_logged_in()) {
-    redirect('../index.php');
+    redirect('index.php');
 }
 
 $error    = '';
@@ -32,6 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif ($pass1 !== $pass2) {
         $error = 'Passwords do not match.';
     } else {
+        // Verify both email and username together (prevents unverified resets & email enumeration)
         $stmt = $pdo->prepare("SELECT user_id, password_hash FROM users WHERE email = ? AND username = ?");
         $stmt->execute([$email, $username]);
         $row = $stmt->fetch();
@@ -98,7 +99,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </form>
 
         <div class="auth-footer">
-            <a href="../login.php">&larr; Back to Login</a>
+            <a href="/login.php">&larr; Back to Login</a>
         </div>
     </div>
 </div>

@@ -1,6 +1,8 @@
+
 <?php
 require '_base.php';
 ?>
+
 <?php require '_head.php'; ?>
 
 <div class="auth-wrapper">
@@ -14,32 +16,34 @@ require '_base.php';
 
             <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 20px;">
                 <?php if (is_admin()): ?>
-                    <a href="/admin_members.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
+                    <a href="admin_members.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
                         Manage Members
                     </a>
-                    <a href="/admin_order.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
-                        Manage Order
-                    </a>
                 <?php endif; ?>
-                <a href="user/profile.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none; background-color: #0f172a;">
+
+                <a href="/user/profile.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none; background-color: #0f172a;">
                     My Profile
                 </a>
-                <a href="#" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none; background-color: #0f172a;">
+
+                <a href="/product/list.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none; background-color: #0f172a;">
                     Product Listing
                 </a>
-                <a href="order/history.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none; background-color: #0f172a;">
+
+                <a href="/order/history.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none; background-color: #0f172a;">
                     Order History
                 </a>
             </div>
+
         <?php else: ?>
             <h2>Welcome to Willem Mart</h2>
             <p class="auth-subtitle">Fresh groceries delivered to your doorstep.</p>
 
             <div style="display: flex; justify-content: center; gap: 12px; margin-top: 20px;">
-                <a href="login.php" class="btn-submit" style="width: auto; padding: 10px 24px; text-decoration: none;">
+                <a href="/login.php" class="btn-submit" style="width: auto; padding: 10px 24px; text-decoration: none;">
                     Log In
                 </a>
-                <a href="user/register.php" class="btn-submit" style="width: auto; padding: 10px 24px; text-decoration: none; background-color: #0f172a;">
+
+                <a href="/user/register.php" class="btn-submit" style="width: auto; padding: 10px 24px; text-decoration: none; background-color: #0f172a;">
                     Register
                 </a>
             </div>

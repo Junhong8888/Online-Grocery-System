@@ -1,107 +1,261 @@
+
 <?php
-include '../_base.php';
+require '../_base.php';
 
-// ----------------------------------------------------------------------------
+// ============================================
+// 1. MEMBER AUTHORIZATION
+// ============================================
 
-// (1) Authorization (member)
+require_login();
 
-
-// (2) Return order (based on id) belong to the user
-if(is_admin()){
-    $user_id = req('user_id');
+if (!is_member()) {
+    http_response_code(403);
+    exit('Only members can view order details.');
 }
-$id = req('order_id');
-$stm = $pdo->prepare('SELECT * FROM `orders` WHERE order_id = ? AND user_id = ?');
-$stm->execute([$id,$user_id]);
-$o = $stm -> fetch();
-if(!$o) redirect('history.php');
 
-// (3) Return items (and products) belong to the order
-$stm = $pdo->prepare('SELECT i.*,p.product_name,p.product_image FROM order_items AS i,products AS p WHERE i.product_id = p.product_id AND i.order_id = ? GROUP BY i.order_item_id');
-$stm->execute([$id]);
-$arr = $stm->fetchAll();
-$count = 0;
+$user_id = (int) $_SESSION['user_id'];
 
-// ----------------------------------------------------------------------------
+
+// ============================================
+// 2. GET ORDER ID
+// ============================================
+
+$id = filter_var(
+    get('id', ''),
+    FILTER_VALIDATE_INT
+);
+
+if (!$id || $id <= 0) {
+    http_response_code(400);
+    exit('Invalid order ID.');
+}
+
+
+// ============================================
+// 3. RETRIEVE ORDER
+// ============================================
+
+$stmt = $pdo->prepare(
+    'SELECT *
+     FROM orders
+     WHERE order_id = ?
+     AND user_id = ?'
+);
+
+$stmt->execute([$id, $user_id]);
+
+$o = $stmt->fetch();
+
+if (!$o) {
+    http_response_code(404);
+    exit('Order not found.');
+}
+
+
+// ============================================
+// 4. RETRIEVE ORDER ITEMS
+// ============================================
+
+$sql = '
+    SELECT
+        oi.order_item_id,
+        oi.product_id,
+        oi.quantity,
+        oi.unit_price,
+        p.product_name,
+        p.product_image
+    FROM order_items oi
+    JOIN products p
+        ON oi.product_id = p.product_id
+    WHERE oi.order_id = ?
+    ORDER BY oi.order_item_id ASC
+';
+
+$stmt = $pdo->prepare($sql);
+$stmt->execute([$id]);
+
+$arr = $stmt->fetchAll();
+
+$total_quantity = 0;
+
+foreach ($arr as $item) {
+    $total_quantity += (int) $item['quantity'];
+}
+
+
+// ============================================
+// 5. DISPLAY PAGE
+// ============================================
 
 $_title = 'Order | Detail';
-include '../_head.php';
-?>
-<style>
-    .form label{
-       display: inline-block;
-        width: 110px;
-        padding: 4px 12px;
-        border: 1px solid grey;
-        box-sizing: border-box;
-        text-align: left;
-        margin: 4px 0;
-    }
 
+require '../_head.php';
+?>
+
+<style>
+    .popup {
+        width: 100px;
+        height: 100px;
+        object-fit: contain;
+    }
 </style>
 
 <div class="auth-wrapper">
-    <div class="auth-card orders-card">
-        <form class="form">
-            <label>Order ID</label>
-            <b><?= $o["order_id"] ?></b>
-            <br>
 
-            <label>Date Time</label>
-            <?= $o["order_date"] ?>
+    <div class="auth-card" style="max-width:1100px;">
+
+        <h2>Order Details</h2>
+
+        <form class="form">
+
+            <label>Order Id</label>
+
+            <b><?= (int) $o['order_id'] ?></b>
+
+            <br><br>
+
+            <label>Datetime</label>
+
+            <div>
+                <?= encode($o['order_date']) ?>
+            </div>
+
             <br>
 
             <label>Count</label>
-            <?php 
-                foreach($arr as $oi){
-                    $count += $oi["quantity"];
-                }
-            ?>
-            <?= $count ?>
-            
+
+            <div>
+                <?= $total_quantity ?>
+            </div>
+
             <br>
 
             <label>Total</label>
-            RM <?= $o["total_amount"] ?>
+
+            <div>
+                RM <?= number_format(
+                    (float) $o['total_amount'],
+                    2
+                ) ?>
+            </div>
+
             <br>
 
-            <p><?= count($arr) ?> item(s)</p>
+            <label>Order Status</label>
+
+            <div>
+                <?= encode($o['order_status']) ?>
+            </div>
+
+            <br>
+
+            <label>Shipping Address</label>
+
+            <div>
+                <?= nl2br(encode($o['shipping_address'])) ?>
+            </div>
+
         </form>
 
-
+        <p>
+            <?= count($arr) ?> item(s)
+        </p>
 
         <table class="table">
-            <tr>
-                <th>Product Id</th>
-                <th>Product Name</th>
-                <th>Price (RM)</th>
-                <th>Unit</th>
-                <th>Subtotal (RM)</th>
-            </tr>
 
-            <?php foreach ($arr as $i): ?>
-            <tr>
-                <td><?= $i["product_id"] ?></td>
-                <td><?= $i["product_name"] ?></td>
-                <td><?= $i["unit_price"] ?></td>
-                <td><?= $i["quantity"] ?></td>
-                <td>
-                    <?= $i["unit_price"] * $i["quantity"] ?>
-                    <div class="popup">
-                    <img src="/products/<?= $i["product_image"] ?>">
-                    </div>
-                </td>
-            </tr>
-            <?php endforeach ?>
+            <thead>
+                <tr>
+                    <th>Product Id</th>
+                    <th>Product Name</th>
+                    <th>Price (RM)</th>
+                    <th>Unit</th>
+                    <th>Subtotal (RM)</th>
+                </tr>
+            </thead>
 
-            
+            <tbody>
+
+                <?php foreach ($arr as $i): ?>
+
+                    <?php
+                    $subtotal =
+                        (int) $i['quantity'] *
+                        (float) $i['unit_price'];
+                    ?>
+
+                    <tr>
+
+                        <td>
+                            <?= (int) $i['product_id'] ?>
+                        </td>
+
+                        <td>
+
+                            <?php if (!empty($i['product_image'])): ?>
+
+                                <img
+                                    src="/products/<?= rawurlencode(basename($i['product_image'])) ?>"
+                                    alt="<?= encode($i['product_name']) ?>"
+                                    class="popup"
+                                >
+
+                            <?php endif; ?>
+
+                            <br>
+
+                            <?= encode($i['product_name']) ?>
+
+                        </td>
+
+                        <td>
+                            <?= number_format(
+                                (float) $i['unit_price'],
+                                2
+                            ) ?>
+                        </td>
+
+                        <td>
+                            <?= (int) $i['quantity'] ?>
+                        </td>
+
+                        <td>
+                            <?= number_format($subtotal, 2) ?>
+                        </td>
+
+                    </tr>
+
+                <?php endforeach; ?>
+
+                <tr>
+
+                    <th colspan="3"></th>
+
+                    <th>
+                        <?= $total_quantity ?>
+                    </th>
+
+                    <th>
+                        RM <?= number_format(
+                            (float) $o['total_amount'],
+                            2
+                        ) ?>
+                    </th>
+
+                </tr>
+
+            </tbody>
+
         </table>
-        <?php if(is_member()):?>
+
         <p>
-            <button data-get="history.php">History</button>
+            <a href="history.php" class="btn-submit"
+               style="display:inline-block;width:auto;text-decoration:none;background:#0f172a;">
+                Back to Order History
+            </a>
         </p>
-        <<?php endif; ?>
+
     </div>
+
 </div>
-<?php
-include '../_foot.php';
+
+<?php require '../_foot.php'; ?>

@@ -1,19 +1,20 @@
+
 <?php
-include '../_base.php';
 
-// ----------------------------------------------------------------------------
+require '../_base.php';
 
-if (is_post()) {
-    // (1) Delete orders (and items). Reset auto increment
-    // TODO
-    $pdo->query('
-        DELETE FROM item;
-        DELETE FROM `order`;
-        ALTER TABLE `order` AUTO_INCREMENT = 1;
-    ');
-    temp('info', 'Order and item tables reset');
+require_login();
+
+if (!is_member()) {
+    http_response_code(403);
+    exit('Access denied.');
 }
+
+// Order history cannot be reset by members.
+temp(
+    'info',
+    'Order history cannot be reset.'
+);
 
 redirect('history.php');
 
-// ----------------------------------------------------------------------------
