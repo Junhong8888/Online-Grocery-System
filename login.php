@@ -8,14 +8,26 @@ if (is_logged_in()) {
 $error = '';
 $email = '';
 
+// Initialize login blocking session variables
+if (!isset($_SESSION['login_attempts'])) {
+    $_SESSION['login_attempts'] = 0;
+}
+if (!isset($_SESSION['login_lock_until'])) {
+    $_SESSION['login_lock_until'] = 0;
+}
+
 if (is_post()) {
     verify_csrf();
 
-    $email    = post('email', '');
-    $password = post('password', '');
-    $captcha  = post('captcha', '');
+    $email     = post('email', '');
+    $password  = post('password', '');
+    $captcha   = post('captcha', '');
+    $remaining = $_SESSION['login_lock_until'] - time();
 
-    if (!verify_captcha($captcha)) {
+    // 1. Check if account/session is currently locked
+    if ($remaining > 0) {
+        $error = "Too many failed login attempts. Please try again in {$remaining} seconds.";
+    } elseif (!verify_captcha($captcha)) {
         $error = 'Incorrect Captcha code. Please try again.';
     } elseif ($email === '' || $password === '') {
         $error = 'Please enter both email and password.';
@@ -46,7 +58,17 @@ if (is_post()) {
                 redirect(strcasecmp($user['role'], 'Admin') === 0 ? '/index.php' : '/login.php');
             }
         } else {
-            $error = 'Invalid email or password.';
+            // 2. Increment failed attempts and lock for 60s on the 3rd failure
+            $_SESSION['login_attempts']++;
+            $attempts_left = 3 - $_SESSION['login_attempts'];
+
+            if ($attempts_left <= 0) {
+                $_SESSION['login_lock_until'] = time() + 60;
+                $_SESSION['login_attempts']   = 0;
+                $error = 'Account temporarily locked due to 3 failed attempts. Please try again in 60 seconds.';
+            } else {
+                $error = "Invalid email or password. ({$attempts_left} attempt(s) remaining before temporary lock)";
+            }
         }
     }
 }
