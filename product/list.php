@@ -97,96 +97,70 @@ if (is_post()) {
     $price      = (int) post('product_price',0);
     $user_id    = (int) ($_SESSION['user_id'] ?? 0);
 
-    if ($user_id <= 0) {
-
-        temp('info', 'Please login before adding products to cart.');
-        redirect('../login.php');
-
-    }
-
-    if ($product_id <= 0 || $productQty <= 0) {
-
-        $error = 'Please select a valid product quantity.';
-
-    } else {
-
-        // Check whether product exists
-        $checkStmt = $pdo->prepare(
-            'SELECT product_id, product_name, stock_quantity
-             FROM products
-             WHERE product_id = ?'
-        );
-
+     if ($product_id <= 0 || $productQty <= 0) {
+        http_response_code(400);
+        $error = 'Invalid product or quantity.';
+    } elseif($user_id <= 0){
+        $checkStmt = $pdo->prepare('SELECT product_id, product_name, stock_quantity FROM products WHERE product_id = ?');
         $checkStmt->execute([$product_id]);
         $product = $checkStmt->fetch();
 
         if (!$product) {
-
+            http_response_code(404);
             $error = 'Product not found.';
-
         } else {
+            $stockQty   = (int) $product['stock_quantity'];
+            $cart       = get_cart();
+            $currentQty = (is_array($cart) && isset($cart[$product_id])) ? (int) $cart[$product_id] : 0;
+            $newQty     = min(10, $currentQty + $productQty);
 
-            // Check existing cart item
-            $checkStmt = $pdo->prepare(
-                'SELECT cart_item_id, quantity
-                 FROM cart_items
-                 WHERE product_id = ? AND user_id = ?'
-            );
-
-            $checkStmt->execute([$product_id, $user_id]);
-            $cart = $checkStmt->fetch();
-
-            $currentQty = $cart ? (int) $cart['quantity'] : 0;
-            $newQty = $currentQty + $productQty;
-
-            // Check available stock
-            if ($newQty > (int) $product['stock_quantity']) {
-
-                $error = 'Not enough stock available.';
-
-            } else {
-
-                if ($cart) {
-
-                    // Update existing cart item
-                    $sql = 'UPDATE cart_items
-                            SET quantity = :quantity
-                            WHERE cart_item_id = :cart_item_id
-                            AND user_id = :user_id';
-
-                    $stmt = $pdo->prepare($sql);
-
-                    $stmt->execute([
-                        'quantity' => $newQty,
-                        'cart_item_id' => $cart['cart_item_id'],
-                        'user_id' => $user_id
-                    ]);
-
-                } else {
-
-                    // Insert new cart item
-                    $sql = 'INSERT INTO cart_items
-                            (user_id, product_id, quantity)
-                            VALUES (:user_id, :product_id, :quantity)';
-
-                    $stmt = $pdo->prepare($sql);
-
-                    $stmt->execute([
-                        'user_id' => $user_id,
-                        'product_id' => $product_id,
-                        'quantity' => $productQty
-                    ]);
-                }
-
-                temp(
-                    'info',
-                    'Added ' . $productQty . ' x ' .
-                    $product['product_name'] . ' to cart.'
-                );
-
+            if ($newQty > $stockQty) {
+                temp('info', 'Only ' . $stockQty . ' left in stock for ' . $product['product_name'] . '.');
                 redirect();
             }
+
+            update_cart($product_id, $newQty);
+            temp('info', 'Added ' . $productQty . ' x ' . $product['product_name'] . ' to cart.');
+            redirect();
+
         }
+    } else {
+        $checkStmt = $pdo->prepare('SELECT product_id, product_name, stock_quantity FROM products WHERE product_id = ?');
+        $checkStmt->execute([$product_id]);
+        $product = $checkStmt->fetch();
+
+        if (!$product) {
+            http_response_code(404);
+            $error = 'Product not found.';
+        } else {
+            //Check whether a current cart item exist
+            //If yes, then update, else insert
+            $checkStmt = $pdo->prepare('SELECT cart_item_id,quantity FROM cart_items WHERE product_id = ? AND user_id = ?');
+            $checkStmt->execute([$product_id,$user_id]);
+            $cart = $checkStmt->fetch();
+            if($cart){
+                $productQty += $cart['quantity']; 
+                $cart_item_id = $cart['cart_item_id'];
+
+                $sql = 'UPDATE cart_items SET quantity = :productQty WHERE cart_item_id = :cart_item_id';
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute([
+                    'productQty' => $productQty,
+                    'cart_item_id' => $cart_item_id
+                ]);
+            }else{
+                $sql = 'INSERT INTO cart_items (user_id, product_id, quantity) VALUES (:user_id, :product_id, :productQty)';
+                $stmt = $pdo->prepare($sql);
+                $stmt->execute([
+                    'user_id'    => $user_id,
+                    'product_id' => $product_id,
+                    'productQty' => $productQty,
+                ]);
+            }
+            $message = 'Added ' . $productQty . ' x ' . $product['product_name'] . ' to cart.';
+        }
+        temp('info', 'Record inserted');
+        redirect();
     }
 }
 
@@ -710,6 +684,8 @@ require '../_head.php';
                                 <form action="" method="post" class="product-cart-form">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="product_id" value="<?= $productId ?>">
+                                    <input type="hidden" name="product_qty" value="<?= $stock ?>">
+                                    <input type="hidden" name="product_name" value="<?= encode($product['product_name']) ?>">
 
                                     <div class="quantity-control">
                                         <button type="button" class="quantity-btn quantity-minus" aria-label="Decrease quantity">−</button>
@@ -755,6 +731,22 @@ require '../_head.php';
 <!-- ====================================================== -->
 
 <script>
+
+$(function () {
+    $('.product-card').each(function () {
+        const $card = $(this);
+        const stock = parseInt($card.find('input[name="product_qty"]').val(), 10) || 0;
+        const prodName = ($card.find('input[name="product_name"]').val() || '').trim();
+
+        if (stock > 0 && stock <= 5) {
+            // Better UX than alert(): render a badge/note on the card instead of blocking popups
+            $card.find('.product-card-stock').append(
+                `<span class="low-stock-badge" style="color:red;">Low stock: ${prodName}</span>`
+            );
+        }
+    });
+});
+
 $(function () {
     $('.product-cart-form').each(function () {
         const form = $(this);

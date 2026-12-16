@@ -242,7 +242,6 @@ $_title = 'Order | Checkout';
 
 require '../_head.php';
 ?>
-
 <div class="auth-wrapper">
 
     <div class="auth-card" style="max-width:700px;">
@@ -303,7 +302,7 @@ require '../_head.php';
         </table>
 
         <form method="post">
-
+        
             <?= csrf_field() ?>
 
             <div class="form-group">

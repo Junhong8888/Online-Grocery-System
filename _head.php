@@ -172,6 +172,12 @@
             }
         }
     }
+
+    $cartCount = 0;
+    foreach ($carts as $cart) {
+        $cartCount += (int) $cart['quantity'];
+    }
+
     $total = 0;
 ?>
 
@@ -197,7 +203,12 @@
         <nav>
             <a href="/index.php" id="logo">Willem Mart</a>
             <input type="search" name="searchBar" id="searchBar" placeholder="Search products...">
-            <a id="modalBtn" class="button"><img src="/images/cart.png" alt="cart" id="cart"></a>
+            <a id="modalBtn" class="button cart-trigger" aria-label="Open shopping cart">
+                <img src="/images/cart.png" alt="cart" id="cart">
+                <span id="cart-count" class="cart-badge<?= $cartCount === 0 ? ' is-empty' : '' ?>">
+                    <?= (int) $cartCount ?>
+                </span>
+            </a>
 
             <!-- Shopping Cart Modal -->
             <div id="simpleModal" class="modal">
@@ -238,11 +249,11 @@
             <!-- Authenticate Button -->
             <div class="auth-buttons">
                 <?php if (isset($_SESSION['role']) && strtolower($_SESSION['role']) === 'admin'): ?>
-                    <a href="admin_members.php" class="btn-login">Manage Members</a>
+                    <a href="admin_members.php" class="btn-login" style="display: none;">Manage Members</a>
                 <?php endif; ?>
 
                 <?php if (isset($_SESSION['user_id'])): ?>
-                    <a href="/user/profile.php" class="btn-login">Profile</a>
+                    <a href="/user/profile.php" class="btn-login" style="display: none;">Profile</a>
                     <a href="/logout.php" class="btn-register">Log Out</a>
                 <?php else: ?>
                     <a href="/login.php" id="loginBtn" class="btn-login">Log In</a>
@@ -359,6 +370,18 @@
                 });
             });
         });
+
+        function refreshCartBadge() {
+            let totalQty = 0;
+            $('.modal-body .cart_item .prod_qty').each(function () {
+                const qty = parseInt($(this).val(), 10) || 0;
+                if (qty > 0) totalQty += qty;
+            });
+
+            const $badge = $('#cart-count');
+            $badge.text(totalQty);
+            $badge.toggleClass('is-empty', totalQty === 0);
+        }
     </script>
 
     <main>

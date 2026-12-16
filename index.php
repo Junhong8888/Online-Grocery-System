@@ -22,8 +22,18 @@ require '_base.php';
                     <a href="/admin_order.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
                         Manage Order
                     </a>
-                <?php endif; ?>
 
+                    <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 10px;">
+                        <a href="/user/profile.php" class="btn-submit" style="width: auto; padding: 10px 50px; text-decoration: none;">
+                            My Profile
+                        </a>
+
+                        <a href="/product/list.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
+                            Product Listing
+                        </a>
+                    </div>
+                <?php endif; ?>
+                <?php if (is_member()): ?>
                 <a href="/user/profile.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none; background-color: #0f172a;">
                     My Profile
                 </a>
@@ -35,6 +45,7 @@ require '_base.php';
                 <a href="/order/history.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none; background-color: #0f172a;">
                     Order History
                 </a>
+                <?php endif; ?>
             </div>
 
         <?php else: ?>

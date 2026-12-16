@@ -1126,6 +1126,34 @@ header nav .auth-buttons a.btn-register:hover {
 }
 
 
+.cart-trigger {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.cart-badge {
+    position: absolute;
+    top: -16px;
+    right: -14px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #00665C;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+    pointer-events: none;
+}
+
+.cart-badge.is-empty {
+    display: none;
+}
+
 /* Minus and Plus Buttons */
 
 .detail-quantity-btn {

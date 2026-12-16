@@ -56,13 +56,26 @@ $(() => {
     // Initiate POST request
     $('[data-post]').on('click', e => {
         e.preventDefault();
-        const url = e.target.dataset.post;
-        const f = $('<form>').appendTo(document.body)[0];
-        f.method = 'POST';
-        f.action = url || location;
-        f.submit();
-    });
+        const url = e.currentTarget.dataset.post || e.target.closest('[data-post]')?.dataset.post;
+        const $f = $('<form>', {
+            method: 'POST',
+            action: url || location.href
+        }).appendTo(document.body);
 
+        const token = $('meta[name="csrf-token"]').attr('content') ||
+            (typeof csrfToken !== 'undefined' ? csrfToken : '');
+
+        if (token) {
+            $('<input>', {
+                type: 'hidden',
+                name: 'csrf_token', // match the POST key your verify_csrf() function checks
+                value: token
+            }).appendTo($f);
+        }
+
+        $f[0].submit();
+    });
+    
     // Reset form
     $('[type=reset]').on('click', e => {
         e.preventDefault();
