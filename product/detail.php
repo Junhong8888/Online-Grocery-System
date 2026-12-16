@@ -152,7 +152,7 @@ require '../_head.php';
                 <!-- ADD TO CART -->
                 <!-- ====================================== -->
 
-                <?php if ($stock > 0): ?>
+                <?php if (is_member() && $stock > 0): ?>
 
                     <form
                         action="list.php"
@@ -221,7 +221,7 @@ require '../_head.php';
 
                     </form>
 
-                <?php else: ?>
+                <?php elseif (is_member()): ?>
 
                     <p class="product-detail-out-stock">
                         Out of Stock
@@ -296,6 +296,7 @@ require '../_head.php';
 <!-- QUANTITY PLUS AND MINUS FUNCTION -->
 <!-- ====================================================== -->
 
+<?php if (is_member()): ?>
 <script>
 $(function () {
 
@@ -347,6 +348,7 @@ $(function () {
 
 });
 </script>
+<?php endif; ?>
 
 
 <?php require '../_foot.php'; ?>
