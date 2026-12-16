@@ -92,6 +92,12 @@ if (is_post()) {
 
     verify_csrf();
 
+    // Admins and guests must never add products to a shopping cart.
+    if (!is_member()) {
+        http_response_code(403);
+        exit('Only member accounts can add products to the cart.');
+    }
+
     $product_id = (int) post('product_id', 0);
     $productQty = (int) post('productQty', 0);
     $user_id = (int) ($_SESSION['user_id'] ?? 0);
@@ -705,7 +711,7 @@ require '../_head.php';
                                 </div>
                             <?php endif; ?>
 
-                            <?php if ($stock > 0): ?>
+                            <?php if (is_member() && $stock > 0): ?>
                                 <form action="" method="post" class="product-cart-form">
                                     <?= csrf_field() ?>
                                     <input type="hidden" name="product_id" value="<?= $productId ?>">
@@ -728,7 +734,7 @@ require '../_head.php';
 
                                     <button type="submit" class="product-add-btn">Add to Cart</button>
                                 </form>
-                            <?php else: ?>
+                            <?php elseif (is_member()): ?>
                                 <p class="product-out-of-stock">Out of Stock</p>
                             <?php endif; ?>
                         </div>
@@ -783,41 +789,7 @@ $(function () {
 </script>
 
 
-<script>
-$(function () {
-
-    const searchInput = $('#searchBar');
-
-    searchInput.val(<?= json_encode($search) ?>);
-
-    searchInput.on('keydown', function (e) {
-
-        if (e.key === 'Enter') {
-
-            e.preventDefault();
-
-            const keyword = $(this).val().trim();
-
-            // Preserve existing category and price filters
-            const params = new URLSearchParams(
-                window.location.search
-            );
-
-            params.set('search', keyword);
-
-            if (keyword === '') {
-                params.delete('search');
-            }
-
-            window.location.href =
-                'list.php?' + params.toString();
-
-        }
-
-    });
-
-});
-</script>
+<!-- Global search is handled by the GET form in _head.php. -->
 
 
 <?php require '../_foot.php'; ?>
