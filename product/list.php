@@ -94,7 +94,8 @@ if (is_post()) {
 
     $product_id = (int) post('product_id', 0);
     $productQty = (int) post('productQty', 0);
-    $user_id = (int) ($_SESSION['user_id'] ?? 0);
+    $price      = (int) post('product_price',0);
+    $user_id    = (int) ($_SESSION['user_id'] ?? 0);
 
     if ($user_id <= 0) {
 

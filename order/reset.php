@@ -5,7 +5,7 @@ include '../_base.php';
 
 if (is_post()) {
     $pdo->query('
-        DELETE FROM order_items;
+        DELETE FROM `order_items`;
         DELETE FROM `orders`;
         ALTER TABLE `orders` AUTO_INCREMENT = 1;
     ');

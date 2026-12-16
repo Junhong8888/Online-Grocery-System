@@ -37,7 +37,7 @@ $members = $memberModel->searchMembers($search, $roleFilter);
 
     <button type="submit" style="padding: 8px 16px;">Search</button>
     <?php if ($search !== '' || $roleFilter !== ''): ?>
-        <a href="admin_members.php" style="padding: 8px 12px;">Reset</a>
+        <a href="/admin_members.php" style="padding: 8px 12px;">Reset</a>
     <?php endif; ?>
 </form>
 
