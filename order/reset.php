@@ -1,20 +1,17 @@
-
 <?php
+include '../_base.php';
 
-require '../_base.php';
+// ----------------------------------------------------------------------------
 
-require_login();
-
-if (!is_member()) {
-    http_response_code(403);
-    exit('Access denied.');
+if (is_post()) {
+    $pdo->query('
+        DELETE FROM order_items;
+        DELETE FROM `orders`;
+        ALTER TABLE `orders` AUTO_INCREMENT = 1;
+    ');
+    temp('info', 'Order and item tables reset');
 }
-
-// Order history cannot be reset by members.
-temp(
-    'info',
-    'Order history cannot be reset.'
-);
 
 redirect('history.php');
 
+// ----------------------------------------------------------------------------
