@@ -43,7 +43,7 @@ if (is_post()) {
                 $_SESSION['role']          = $user['role'];
                 $_SESSION['last_activity'] = time();
 
-                redirect(strcasecmp($user['role'], 'Admin') === 0 ? 'admin_members.php' : 'index.php');
+                redirect('index.php');
             }
         } else {
             $error = 'Invalid email or password.';
