@@ -46,7 +46,7 @@ if (!$member) {
     redirect('/admin_members.php');
 }
 ?>
-<?php require '/_head.php'; ?>
+<?php require '_head.php'; ?>
 
 <h2>Member Details — #<?= encode($member['user_id']) ?></h2>
 <p><a href="/admin_members.php">&larr; Back to Member List</a></p>

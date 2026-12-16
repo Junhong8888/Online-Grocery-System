@@ -24,7 +24,6 @@ $logs        = $memberModel->getAdminLogs(100);
                 <th>Action</th>
                 <th>Target User</th>
                 <th>Details</th>
-                <th>IP Address</th>
             </tr>
         </thead>
         <tbody>
@@ -38,7 +37,6 @@ $logs        = $memberModel->getAdminLogs(100);
                         <?= $log['target_username'] ? encode($log['target_username']) . ' (#' . encode($log['target_user_id']) . ')' : '—' ?>
                     </td>
                     <td><?= encode($log['details']) ?></td>
-                    <td><?= encode($log['ip_address']) ?></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>
