@@ -9,77 +9,91 @@ $search      = trim($_GET['q'] ?? '');
 $roleFilter  = strtolower(trim($_GET['role'] ?? ''));
 
 $members = $memberModel->searchMembers($search, $roleFilter);
+
+$_title = 'Admin | Member Listing';
 ?>
 <?php require '_head.php'; ?>
 
-<h2>Admin — Member Listing &amp; Search</h2>
+<div class="auth-wrapper">
+    <div class="auth-card orders-card" style="max-width: 1100px; width: 100%;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 6px;">
+            <div>
+                <h2 style="margin: 0;">Member Listing &amp; Search</h2>
+                <p class="auth-subtitle" style="margin: 4px 0 0 0;">Showing <strong><?= count($members) ?></strong> user(s)</p>
+            </div>
+            <a href="admin_logs.php" style="display: inline-block; padding: 10px 18px; background: #00665c; color: #fff; text-decoration: none; border-radius: 999px; font-size: 14px; font-weight: 600;">
+                View Admin Activity Logs
+            </a>
+        </div>
 
-<p>
-    <a href="admin_logs.php" style="display: inline-block; padding: 8px 14px; background: #333; color: #fff; text-decoration: none; border-radius: 4px;">
-        View Admin Activity Logs
-    </a>
-</p>
+        <form method="get" style="margin: 20px 0; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+            <input
+                type="text"
+                name="q"
+                value="<?= encode($search) ?>"
+                placeholder="Search by ID, username, name, email, or phone..."
+                style="padding: 10px 14px; min-width: 280px; flex: 1; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;"
+            >
 
-<form method="get" style="margin-bottom: 20px; display: flex; gap: 10px; flex-wrap: wrap;">
-    <input
-        type="text"
-        name="q"
-        value="<?= encode($search) ?>"
-        placeholder="Search by ID, username, name, email, or phone..."
-        style="padding: 8px; min-width: 280px;"
-    >
+            <select name="role" style="padding: 10px 14px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff;">
+                <option value="">All Roles</option>
+                <option value="member" <?= $roleFilter === 'member' ? 'selected' : '' ?>>Member</option>
+                <option value="admin" <?= $roleFilter === 'admin' ? 'selected' : '' ?>>Admin</option>
+            </select>
 
-    <select name="role" style="padding: 8px;">
-        <option value="">All Roles</option>
-        <option value="member" <?= $roleFilter === 'member' ? 'selected' : '' ?>>Member</option>
-        <option value="admin" <?= $roleFilter === 'admin' ? 'selected' : '' ?>>Admin</option>
-    </select>
+            <button type="submit" style="padding: 10px 20px; background: #00665c; color: #fff; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer;">
+                Search
+            </button>
+            <?php if ($search !== '' || $roleFilter !== ''): ?>
+                <a href="/admin_members.php" style="padding: 10px 14px; color: #64748b; text-decoration: none; font-size: 14px; font-weight: 600;">Reset</a>
+            <?php endif; ?>
+        </form>
 
-    <button type="submit" style="padding: 8px 16px;">Search</button>
-    <?php if ($search !== '' || $roleFilter !== ''): ?>
-        <a href="/admin_members.php" style="padding: 8px 12px;">Reset</a>
-    <?php endif; ?>
-</form>
+        <?php if (empty($members)): ?>
+            <p style="text-align: center; color: #64748b; padding: 24px 0;">No members matched your search.</p>
+        <?php else: ?>
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($members as $m): ?>
+                        <tr>
+                            <td><?= encode($m['user_id']) ?></td>
+                            <td><?= encode($m['username']) ?></td>
+                            <td><?= encode($m['full_name']) ?></td>
+                            <td><?= encode($m['email']) ?></td>
+                            <td><?= encode($m['phone_number'] ?? '—') ?></td>
+                            <td><strong><?= encode(ucfirst($m['role'])) ?></strong></td>
+                            <td>
+                                <span style="color: <?= ($m['status'] ?? 'active') === 'blocked' ? '#dc2626' : '#16a34a' ?>; font-weight: 600;">
+                                    <?= encode(ucfirst($m['status'] ?? 'active')) ?>
+                                </span>
+                            </td>
+                            <td>
+                                <a href="member_detail.php?id=<?= encode($m['user_id']) ?>" style="color: #00665c; font-weight: 600; text-decoration: none;">View Details</a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        <?php endif; ?>
 
-<p>Showing <strong><?= count($members) ?></strong> user(s).</p>
-
-<?php if (empty($members)): ?>
-    <p>No members matched your search.</p>
-<?php else: ?>
-    <table border="1" cellpadding="10" cellspacing="0" style="width: 100%; border-collapse: collapse;">
-        <thead>
-            <tr style="background-color: #f4f4f4; text-align: left;">
-                <th>ID</th>
-                <th>Username</th>
-                <th>Full Name</th>
-                <th>Email</th>
-                <th>Phone</th>
-                <th>Role</th>
-                <th>Status</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            <?php foreach ($members as $m): ?>
-                <tr>
-                    <td><?= encode($m['user_id']) ?></td>
-                    <td><?= encode($m['username']) ?></td>
-                    <td><?= encode($m['full_name']) ?></td>
-                    <td><?= encode($m['email']) ?></td>
-                    <td><?= encode($m['phone_number'] ?? '—') ?></td>
-                    <td><strong><?= encode(ucfirst($m['role'])) ?></strong></td>
-                    <td>
-                        <span style="color: <?= ($m['status'] ?? 'active') === 'blocked' ? 'red' : 'green' ?>; font-weight: bold;">
-                            <?= encode(ucfirst($m['status'] ?? 'active')) ?>
-                        </span>
-                    </td>
-                    <td>
-                        <a href="member_detail.php?id=<?= encode($m['user_id']) ?>">View Details</a>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-    </table>
-<?php endif; ?>
+        <div class="auth-footer" style="display: flex; justify-content: center; gap: 20px; margin-top: 24px; font-size: 14px; font-weight: 600;">
+            <a href="/index.php" style="color: #00665c; text-decoration: none;">Back to Home</a>
+            <a href="/user/profile.php" style="color: #00665c; text-decoration: none;">My Profile</a>
+            <a href="/logout.php" style="color: #00665c; text-decoration: none;">Log Out</a>
+        </div>
+    </div>
+</div>
 
 <?php require '_foot.php'; ?>
