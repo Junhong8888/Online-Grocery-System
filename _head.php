@@ -202,7 +202,18 @@
    <header>
         <nav>
             <a href="/index.php" id="logo">Willem Mart</a>
-            <input type="search" name="searchBar" id="searchBar" placeholder="Search products...">
+            <!-- Global Product Search: works from every page -->
+            <form id="headerSearchForm" action="/product/list.php" method="get">
+                <input
+                    type="search"
+                    name="search"
+                    id="searchBar"
+                    value="<?= encode(get('search', '')) ?>"
+                    placeholder="Search products..."
+                    aria-label="Search products"
+                >
+            </form>
+            
             <a id="modalBtn" class="button cart-trigger" aria-label="Open shopping cart">
                 <img src="/images/cart.png" alt="cart" id="cart">
                 <span id="cart-count" class="cart-badge<?= $cartCount === 0 ? ' is-empty' : '' ?>">

@@ -1,7 +1,13 @@
 
 <?php
 require '_base.php';
+
+if (!is_logged_in()) {
+    redirect('/product/list.php');
+    exit;
+}
 ?>
+
 
 <?php require '_head.php'; ?>
 
@@ -48,8 +54,8 @@ require '_base.php';
                 <?php endif; ?>
             </div>
 
-        <?php else: ?>
-            <h2>Welcome to Willem Mart</h2>
+        
+            <!-- <h2>Welcome to Willem Mart</h2>
             <p class="auth-subtitle">Fresh groceries delivered to your doorstep.</p>
 
             <div style="display: flex; justify-content: center; gap: 12px; margin-top: 20px;">
@@ -60,7 +66,8 @@ require '_base.php';
                 <a href="/user/register.php" class="btn-submit" style="width: auto; padding: 10px 24px; text-decoration: none; background-color: #0f172a;">
                     Register
                 </a>
-            </div>
+            </div> -->
+            
         <?php endif; ?>
     </div>
 </div>
