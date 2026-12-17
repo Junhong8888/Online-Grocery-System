@@ -67,20 +67,6 @@ if (is_post()) {
 
     verify_csrf();
 
-    $shipping_address = trim(
-        post('shipping_address', '')
-    );
-
-    if ($shipping_address === '') {
-
-        $error = 'Please enter your shipping address.';
-
-    } elseif (strlen($shipping_address) > 2000) {
-
-        $error = 'Shipping address is too long.';
-
-    } else {
-
         try {
 
             // Begin transaction
@@ -208,7 +194,7 @@ if (is_post()) {
                 ? 'Checkout failed due to a database error. Please try again.'
                 : $e->getMessage();
         }
-    }
+    
 }
 
 
@@ -244,12 +230,12 @@ require '../_head.php';
 ?>
 <div class="auth-wrapper">
 
-    <div class="auth-card" style="max-width:700px;">
+    <div class="auth-card orders-card" style="max-width:700px;">
 
         <h2>Checkout</h2>
 
         <p class="auth-subtitle">
-            Confirm your order and enter your shipping address.
+            Confirm your order.
         </p>
 
         <?php if ($error !== ''): ?>
@@ -305,33 +291,16 @@ require '../_head.php';
         
             <?= csrf_field() ?>
 
-            <div class="form-group">
-
-                <label for="shipping_address">
-                    Shipping Address
-                </label>
-
-                <textarea
-                    id="shipping_address"
-                    name="shipping_address"
-                    rows="5"
-                    maxlength="2000"
-                    placeholder="Enter your full shipping address"
-                    required
-                ><?= encode($shipping_address) ?></textarea>
-
-            </div>
-
             <button type="submit" class="btn-submit">
                 Confirm Order
             </button>
 
             <a
-                href="/order/cart.php"
+                href="/product/list.php"
                 class="btn-submit"
                 style="display:block;text-align:center;text-decoration:none;background:#0f172a;"
             >
-                Back to Cart
+                Back to Product Listing
             </a>
 
         </form>

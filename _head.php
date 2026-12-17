@@ -251,7 +251,7 @@
                     <div class="modal-footer">
                         <span>Total Payment: <span>RM<span id="cart-total"><?= number_format($total, 2, '.', '') ?></span></span></span>
                         <?php if ($user_id > 0): ?>
-                            <button data-post="/order/checkout.php">Checkout</button>
+                            <button data-get="/order/checkout.php">Checkout</a></button>
                         <?php else: ?>
                             <a href="/login.php" class="btn-login">Log in to Checkout</a>
                         <?php endif; ?>

@@ -78,7 +78,7 @@ include '../_head.php';
         </table>
 
         <div class="auth-footer">
-            <a href="/shop/">Back to Shopping</a>
+            <a href="/index.php">Back to Home</a>
         </div>
     </div>
 </div>

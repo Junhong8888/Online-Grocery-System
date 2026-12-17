@@ -97,10 +97,14 @@ include '../_head.php';
             
         </table>
         <?php if(is_member()):?>
-        <p>
-            <button data-get="history.php">History</button>
-        </p>
-        <<?php endif; ?>
+            <div class="auth-footer">
+                <a href="/order/history.php">Back to Order History</a>
+            </div>
+        <?php elseif(is_admin()): ?>
+            <div class="auth-footer">
+                <a href="/admin_order.php">Back to Manage Order</a>
+            </div>
+        <?php endif; ?>
     </div>
 </div>
 <?php
