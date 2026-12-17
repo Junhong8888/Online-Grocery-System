@@ -328,6 +328,23 @@ $stmt->execute($params);
 
 $products = $stmt->fetchAll();
 
+// ============================================================
+// 4E. GET MEMBER WISHLIST PRODUCT IDS
+// ============================================================
+
+$wishlistProductIds = [];
+
+if (is_member()) {
+    $wishlistStmt = $pdo->prepare(
+        'SELECT product_id FROM wishlist WHERE user_id = ?'
+    );
+    $wishlistStmt->execute([(int) $_SESSION['user_id']]);
+
+    $wishlistProductIds = array_fill_keys(
+        array_map('intval', $wishlistStmt->fetchAll(PDO::FETCH_COLUMN)),
+        true
+    );
+}
 
 // ============================================================
 // 5. DISPLAY PAGE
@@ -642,6 +659,25 @@ require '../_head.php';
                     ?>
 
                     <article class="product-card">
+
+                        <?php if (!is_admin()): ?>
+                            <form action="/product/wishlist_toggle.php"
+                                  method="post"
+                                  class="wishlist-heart-form">
+                                <?= csrf_field() ?>
+                                <input type="hidden" name="action" value="toggle">
+                                <input type="hidden" name="product_id" value="<?= $productId ?>">
+                                <input type="hidden" name="return_to"
+                                       value="<?= encode($_SERVER['REQUEST_URI'] ?? '/product/list.php') ?>">
+                                <button type="submit"
+                                        class="wishlist-heart-button<?= isset($wishlistProductIds[$productId]) ? ' is-wishlisted' : '' ?>"
+                                        aria-label="<?= isset($wishlistProductIds[$productId]) ? 'Remove from wishlist' : 'Add to wishlist' ?>"
+                                        title="<?= isset($wishlistProductIds[$productId]) ? 'Remove from wishlist' : 'Add to wishlist' ?>">
+                                    <?= isset($wishlistProductIds[$productId]) ? '♥' : '♡' ?>
+                                </button>
+                            </form>
+                        <?php endif; ?>
+
                         <a
                             href="detail.php?id=<?= $productId ?>"
                             class="product-image-link"
@@ -687,23 +723,25 @@ require '../_head.php';
                                     <input type="hidden" name="product_qty" value="<?= $stock ?>">
                                     <input type="hidden" name="product_name" value="<?= encode($product['product_name']) ?>">
 
-                                    <div class="quantity-control">
-                                        <button type="button" class="quantity-btn quantity-minus" aria-label="Decrease quantity">−</button>
-                                        <input
-                                            type="number"
-                                            name="productQty"
-                                            class="quantity-input"
-                                            value="1"
-                                            min="1"
-                                            max="<?= $stock ?>"
-                                            step="1"
-                                            required
-                                            aria-label="Product quantity"
-                                        >
-                                        <button type="button" class="quantity-btn quantity-plus" aria-label="Increase quantity">+</button>
-                                    </div>
-
-                                    <button type="submit" class="product-add-btn">Add to Cart</button>
+                                    <?php if(!is_admin()): ?>
+                                        <div class="quantity-control">
+                                            <button type="button" class="quantity-btn quantity-minus" aria-label="Decrease quantity">−</button>
+                                            <input
+                                                type="number"
+                                                name="productQty"
+                                                class="quantity-input"
+                                                value="1"
+                                                min="1"
+                                                max="<?= $stock ?>"
+                                                step="1"
+                                                required
+                                                aria-label="Product quantity"
+                                            >
+                                            <button type="button" class="quantity-btn quantity-plus" aria-label="Increase quantity">+</button>
+                                        </div>
+                                        
+                                        <button type="submit" class="product-add-btn">Add to Cart</button>
+                                    <?php endif ?>
                                 </form>
                             <?php else: ?>
                                 <p class="product-out-of-stock">Out of Stock</p>

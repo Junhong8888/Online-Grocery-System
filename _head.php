@@ -267,6 +267,11 @@
 
                 <?php if (isset($_SESSION['user_id'])): ?>
                     <a href="/user/profile.php" class="btn-login" style="display: none;">Profile</a>
+                    <?php if(is_member()): ?>
+                        <a href="/user/wishlist.php" class="btn-register">
+                            ♥ Wishlist
+                        </a>
+                    <?php endif; ?>
                     <a href="/logout.php" class="btn-register">Log Out</a>
                 <?php else: ?>
                     <a href="/login.php" id="loginBtn" class="btn-login">Log In</a>

@@ -138,7 +138,7 @@ main {
 .modal{
     display: none;
     position: fixed;
-    z-index: 1;
+    z-index: 10;
     left: 0;
     top: 0;
     width: 100%;
@@ -1095,6 +1095,215 @@ header nav .auth-buttons a.btn-register:hover {
     white-space: nowrap;
 }
 
+/* ============================================================
+   WISHLIST MODULE
+   ============================================================ */
+
+.wishlist-heart-form {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 5;
+    margin: 0;
+}
+
+.product-card {
+    position: relative;
+}
+
+.wishlist-heart-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 38px;
+    padding: 5px 9px;
+    border: 1px solid #e5e7eb;
+    border-radius: 50px;
+    background: #ffffff;
+    color: #64748b;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    transition: color 0.2s ease, background 0.2s ease, transform 0.2s ease;
+}
+
+.wishlist-heart-button:hover {
+    color: #e04455;
+    transform: scale(1.06);
+}
+
+.wishlist-heart-button.is-wishlisted {
+    color: #e04455;
+}
+
+.wishlist-detail-form {
+    margin: 8px 0 14px;
+}
+
+.wishlist-detail-heart {
+    border-radius: 20px;
+    font-size: 14px;
+    min-height: 34px;
+    padding: 7px 13px;
+    box-shadow: none;
+}
+
+.wishlist-nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 10px;
+    border-radius: 20px;
+    color: #00665c;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.wishlist-nav-link:hover {
+    background: #f0f7f6;
+    color: #004d45;
+}
+
+.wishlist-page {
+    width: 90%;
+    max-width: 1100px;
+    margin: 28px auto;
+}
+
+.wishlist-page-title {
+    margin-bottom: 8px;
+    color: #111827;
+    font-family: "Montserrat", sans-serif;
+    font-size: 25px;
+}
+
+.wishlist-page-subtitle {
+    margin-bottom: 22px;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.wishlist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 20px;
+}
+
+.wishlist-card {
+    min-width: 0;
+    padding: 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.wishlist-card-image {
+    display: block;
+    width: 100%;
+    height: 150px;
+    object-fit: contain;
+    margin-bottom: 12px;
+}
+
+.wishlist-card-name {
+    margin-bottom: 7px;
+    color: #111827;
+    font-size: 15px;
+}
+
+.wishlist-card-price {
+    margin-bottom: 8px;
+    color: #00665c;
+    font-weight: 700;
+}
+
+.wishlist-card-stock {
+    margin-bottom: 12px;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.wishlist-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.wishlist-card-actions form {
+    flex: 1;
+    margin: 0;
+}
+
+.wishlist-add-cart,
+.wishlist-remove {
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.wishlist-add-cart {
+    background: #00665c;
+    color: #ffffff;
+}
+
+.wishlist-add-cart:hover {
+    background: #004d45;
+}
+
+.wishlist-add-cart:disabled {
+    background: #cbd5e1;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.wishlist-remove {
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    color: #64748b;
+}
+
+.wishlist-remove:hover {
+    border-color: #e04455;
+    color: #e04455;
+}
+
+.wishlist-empty {
+    padding: 35px 15px;
+    border: 1px dashed #cbd5e1;
+    border-radius: 10px;
+    color: #64748b;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+    .wishlist-page {
+        width: 94%;
+    }
+
+    .wishlist-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .wishlist-card {
+        padding: 10px;
+    }
+
+    .wishlist-nav-link {
+        padding: 6px;
+        font-size: 12px;
+    }
+}
+
 
 /* ============================================================
    QUANTITY AND ADD TO CART
@@ -1396,6 +1605,117 @@ header nav .auth-buttons a.btn-register:hover {
     text-decoration: none;
 }
 
+/* PRODUCT UPDATE PAGE */
+
+.product-update-page .auth-card {
+    max-width: 650px;
+}
+
+.product-update-page .auth-card h2 {
+    color: #004d45;
+}
+
+/* Input Focus */
+.product-update-page .form-group input:focus,
+.product-update-page .form-group select:focus,
+.product-update-page .form-group textarea:focus {
+    outline: none;
+    border-color: #004d45;
+    box-shadow: 0 0 0 3px rgba(0, 77, 69, 0.12);
+}
+
+/* Current Product Image */
+.update-product-image {
+    display: block;
+    width: 150px;
+    height: 150px;
+    margin-top: 10px;
+    padding: 5px;
+    object-fit: contain;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    background: #ffffff;
+}
+
+/* Drag and Drop Area */
+.image-drop-area {
+    min-height: 180px;
+    padding: 25px;
+    border: 2px dashed #004d45;
+    border-radius: 10px;
+    background: #f0fdfa;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.image-drop-area:hover,
+.image-drop-area.drag-over {
+    background: #ccfbf1;
+    border-color: #003a34;
+}
+
+.drop-icon {
+    display: block;
+    color: #004d45;
+    font-size: 35px;
+    font-weight: bold;
+}
+
+.image-drop-area p {
+    margin: 8px 0;
+    color: #334155;
+}
+
+.image-drop-area small {
+    color: #64748b;
+}
+
+/* New Image Preview */
+#image_preview {
+    display: none;
+    max-width: 100%;
+    max-height: 180px;
+    margin: 0 auto;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+/* Image Instructions */
+.update-image-hint {
+    margin-top: 8px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+/* Update Button */
+.product-update-page .btn-submit {
+    background-color: #004d45;
+}
+
+.product-update-page .btn-submit:hover {
+    background-color: #003a34;
+}
+
+/* Cancel Button */
+.update-cancel-btn {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+    padding: 12px;
+    border: 1px solid #004d45;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #004d45;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+}
+
+.update-cancel-btn:hover {
+    background: #004d45;
+    color: #ffffff;
+}
 
 /* ============================================================
    RESPONSIVE DESIGN

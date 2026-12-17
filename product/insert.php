@@ -48,9 +48,7 @@ if (is_post()) {
     try {
 
         // Validate product name
-        if ($product_name === '' ||
-            strlen($product_name) > 150) {
-
+        if ($product_name === '' || strlen($product_name) > 150) {
             throw new RuntimeException(
                 'Product name is required (maximum 150 characters).'
             );
@@ -65,9 +63,7 @@ if (is_post()) {
 
         $check->execute([$category_id]);
 
-        if ($category_id <= 0 ||
-            (int) $check->fetchColumn() === 0) {
-
+        if ($category_id <= 0 || (int) $check->fetchColumn() === 0) {
             throw new RuntimeException(
                 'Please select a valid category.'
             );
@@ -81,11 +77,12 @@ if (is_post()) {
         }
 
         // Validate price
-        if (!is_money($price) ||
+        if (
+            !is_money($price) ||
             !preg_match('/^\d+(\.\d{1,2})?$/', $price) ||
             (float) $price <= 0 ||
-            (float) $price > 99999999.99) {
-
+            (float) $price > 99999999.99
+        ) {
             throw new RuntimeException(
                 'Enter a valid price.'
             );
@@ -96,13 +93,12 @@ if (is_post()) {
             !preg_match('/^\d+$/', $stock_quantity) ||
             (float) $stock_quantity > 2147483647
         ) {
-
             throw new RuntimeException(
                 'Stock must be a non-negative whole number.'
             );
         }
 
-        // Image required for new product
+        // Upload product image
         $newImage = save_product_image();
 
         if ($newImage === null) {
@@ -111,7 +107,7 @@ if (is_post()) {
             );
         }
 
-        // Insert product into database
+        // Insert product
         $sql = 'INSERT INTO products
                 (
                     category_id,
@@ -138,8 +134,7 @@ if (is_post()) {
 
         redirect('list.php');
 
-    }
-    catch (Throwable $e) {
+    } catch (Throwable $e) {
 
         // Remove uploaded image if insertion failed
         if ($newImage !== null) {
@@ -293,30 +288,50 @@ require '../_head.php';
             </div>
 
 
+            <!-- Product Image Drag and Drop -->
+
             <div class="form-group">
 
-                <label for="product_image">
-                    Product Image
-                </label>
+                <label>Product Image</label>
 
-                <input
-                    type="file"
-                    id="product_image"
-                    name="product_image"
-                    accept=".jpg,.jpeg,.png,.webp"
-                    required
+                <label
+                    for="product_image"
+                    class="image-drop-area"
+                    id="product_drop_area"
                 >
 
-                <p style="font-size:12px;color:#64748b;margin-top:5px;">
-                    JPG, PNG or WEBP. Maximum size: 2 MB.
-                </p>
+                    <span class="drop-icon">+</span>
+
+                    <p id="product_drop_text">
+                        Drag and drop your product image here
+                    </p>
+
+                    <small>
+                        or click to browse files
+                        <br>
+                        JPG, PNG or WEBP (Maximum 2 MB)
+                    </small>
+
+                    <input
+                        type="file"
+                        id="product_image"
+                        name="product_image"
+                        accept=".jpg,.jpeg,.png,.webp"
+                        style="display:none;"
+                    >
+
+                </label>
 
                 <img
                     id="image_preview"
                     src=""
-                    alt="Image Preview"
-                    style="display:none;width:150px;height:150px;object-fit:contain;margin-top:12px;"
+                    alt="Product Image Preview"
+                    style="display:none;"
                 >
+
+                <p id="product_client_error"
+                   style="display:none;color:#dc2626;font-size:12px;margin-top:8px;">
+                </p>
 
             </div>
 
@@ -341,23 +356,87 @@ require '../_head.php';
 </div>
 
 
+<!-- Product Image Drag and Drop -->
+
 <script>
-document.getElementById('product_image')
-.addEventListener('change', function () {
+(function () {
 
-    const file = this.files[0];
+    const input = document.getElementById('product_image');
+    const dropArea = document.getElementById('product_drop_area');
     const preview = document.getElementById('image_preview');
+    const error = document.getElementById('product_client_error');
 
-    if (!file) {
-        preview.style.display = 'none';
-        preview.src = '';
-        return;
+    const allowedTypes = [
+        'image/jpeg',
+        'image/png',
+        'image/webp'
+    ];
+
+    let previewURL = '';
+
+    function showFile(file) {
+
+        error.style.display = 'none';
+
+        if (!file) {
+            return;
+        }
+
+        if (!allowedTypes.includes(file.type)) {
+            error.textContent = 'Only JPG, PNG and WEBP images are allowed.';
+            error.style.display = 'block';
+            input.value = '';
+            preview.style.display = 'none';
+            return;
+        }
+
+        if (file.size > 2097152) {
+            error.textContent = 'File size must be less than 2MB.';
+            error.style.display = 'block';
+            input.value = '';
+            preview.style.display = 'none';
+            return;
+        }
+
+        if (previewURL) {
+            URL.revokeObjectURL(previewURL);
+        }
+
+        previewURL = URL.createObjectURL(file);
+        preview.src = previewURL;
+        preview.style.display = 'block';
     }
 
-    preview.src = URL.createObjectURL(file);
-    preview.style.display = 'block';
+    input.addEventListener('change', function () {
+        showFile(this.files[0]);
+    });
 
-});
+    dropArea.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dropArea.classList.add('drag-over');
+    });
+
+    dropArea.addEventListener('dragleave', function (e) {
+        e.preventDefault();
+        dropArea.classList.remove('drag-over');
+    });
+
+    dropArea.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropArea.classList.remove('drag-over');
+
+        const file = e.dataTransfer.files[0];
+
+        if (file) {
+            const transfer = new DataTransfer();
+            transfer.items.add(file);
+            input.files = transfer.files;
+
+            showFile(file);
+        }
+    });
+
+})();
 </script>
 
 

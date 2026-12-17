@@ -1,3 +1,4 @@
+
 <?php
 require '../_base.php';
 
@@ -36,6 +37,20 @@ if ($product_id > 0) {
     $stmt->execute([$product_id]);
 
     $product = $stmt->fetch();
+}
+
+// Check whether the signed-in member has saved this product
+$isWishlisted = false;
+
+if ($product && is_member()) {
+    $wishlistStmt = $pdo->prepare(
+        'SELECT COUNT(*) FROM wishlist WHERE user_id = ? AND product_id = ?'
+    );
+    $wishlistStmt->execute([
+        (int) $_SESSION['user_id'],
+        (int) $product['product_id']
+    ]);
+    $isWishlisted = (int) $wishlistStmt->fetchColumn() > 0;
 }
 
 // ============================================================
@@ -121,6 +136,23 @@ require '../_head.php';
 
                 </h1>
 
+                <?php if (!is_admin()): ?>
+                    <form action="/product/wishlist_toggle.php"
+                          method="post"
+                          class="wishlist-detail-form">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="action" value="toggle">
+                        <input type="hidden" name="product_id" value="<?= $productId ?>">
+                        <input type="hidden" name="return_to"
+                               value="<?= encode('/product/detail.php?id=' . $productId) ?>">
+                        <button type="submit"
+                                class="wishlist-heart-button wishlist-detail-heart<?= $isWishlisted ? ' is-wishlisted' : '' ?>"
+                                aria-label="<?= $isWishlisted ? 'Remove from wishlist' : 'Add to wishlist' ?>">
+                            <?= $isWishlisted ? '♥ Remove from Wishlist' : '♡ Add to Wishlist' ?>
+                        </button>
+                    </form>
+                <?php endif; ?>
+
 
                 <!-- Product Price -->
 
@@ -151,7 +183,7 @@ require '../_head.php';
                 <!-- ADD TO CART -->
                 <!-- ====================================== -->
 
-                <?php if (is_member() && $stock > 0): ?>
+                <?php if ($stock > 0): ?>
 
                     <form
                         action="list.php"
@@ -220,7 +252,7 @@ require '../_head.php';
 
                     </form>
 
-                <?php elseif (is_member()): ?>
+                <?php else: ?>
 
                     <p class="product-detail-out-stock">
                         Out of Stock
@@ -271,6 +303,7 @@ require '../_head.php';
     <?php else: ?>
 
         <!-- PRODUCT NOT FOUND -->
+
         <div class="product-detail-not-found">
 
             <h3>Product Not Found</h3>
@@ -294,7 +327,6 @@ require '../_head.php';
 <!-- QUANTITY PLUS AND MINUS FUNCTION -->
 <!-- ====================================================== -->
 
-<?php if (is_member()): ?>
 <script>
 $(function () {
 
@@ -346,7 +378,6 @@ $(function () {
 
 });
 </script>
-<?php endif; ?>
 
 
 <?php require '../_foot.php'; ?>
