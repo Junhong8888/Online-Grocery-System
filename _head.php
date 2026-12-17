@@ -213,13 +213,15 @@
                     aria-label="Search products"
                 >
             </form>
-            
+
+            <?php if (!is_admin()): ?>
             <a id="modalBtn" class="button cart-trigger" aria-label="Open shopping cart">
                 <img src="/images/cart.png" alt="cart" id="cart">
                 <span id="cart-count" class="cart-badge<?= $cartCount === 0 ? ' is-empty' : '' ?>">
                     <?= (int) $cartCount ?>
                 </span>
             </a>
+            <?php endif; ?>
 
             <!-- Shopping Cart Modal -->
             <div id="simpleModal" class="modal">
