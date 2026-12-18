@@ -109,8 +109,8 @@ if (is_post()) {
             <div class="form-group">
                 <label for="captcha">Security Check</label>
                 <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 6px;">
-                    <img src="captcha.php" id="captchaImg" alt="Captcha" style="border: 1px solid #ccc; border-radius: 4px;">
-                    <button type="button" onclick="document.getElementById('captchaImg').src='captcha.php?'+Date.now();"
+                    <img src="/user/captcha.php" id="captchaImg" alt="Captcha" style="border: 1px solid #ccc; border-radius: 4px;">
+                    <button type="button" onclick="document.getElementById('captchaImg').src='/user/captcha.php?'+Date.now();"
                             style="padding: 6px 10px; cursor: pointer;">Refresh</button>
                 </div>
                 <input type="text" id="captcha" name="captcha" placeholder="Enter the characters shown above" required>

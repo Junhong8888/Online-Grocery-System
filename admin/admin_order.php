@@ -1,5 +1,5 @@
 <?php
-include '_base.php';
+include '../_base.php';
 
 // ----------------------------------------------------------------------------
 
@@ -24,7 +24,7 @@ $total_count = $stm->fetch();
 // ----------------------------------------------------------------------------
 
 $_title = 'Order | Listing';
-include '_head.php';
+include '../_head.php';
 ?>
 
 <style>
@@ -98,4 +98,4 @@ include '_head.php';
 </div>
 
 <?php
-include '_foot.php';
+include '../_foot.php';

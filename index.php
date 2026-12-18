@@ -22,10 +22,10 @@ if (!is_logged_in()) {
 
             <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 20px;">
                 <?php if (is_admin()): ?>
-                    <a href="/admin_members.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
+                    <a href="/admin/admin_members.phpp" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
                         Manage Members
                     </a>
-                    <a href="/admin_order.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
+                    <a href="/admin/admin_order.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
                         Manage Order
                     </a>
 

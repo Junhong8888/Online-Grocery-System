@@ -209,7 +209,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div class="auth-footer">
             <a href="change_password.php">Change Password</a> &bull;
             <?php if (is_admin()): ?>
-                <a href="/admin_members.php">Manage Members</a> &bull;
+                <a href="/admin/admin_members.php">Manage Members</a> &bull;
             <?php endif; ?>
             <a href="/index.php">Back to Home</a> &bull;
             <a href="/logout.php">Log Out</a>

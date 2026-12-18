@@ -262,7 +262,7 @@
             <!-- Authenticate Button -->
             <div class="auth-buttons">
                 <?php if (isset($_SESSION['role']) && strtolower($_SESSION['role']) === 'admin'): ?>
-                    <a href="admin_members.php" class="btn-login" style="display: none;">Manage Members</a>
+                    <a href="/admin/admin_members.php" class="btn-login" style="display: none;">Manage Members</a>
                 <?php endif; ?>
 
                 <?php if (isset($_SESSION['user_id'])): ?>

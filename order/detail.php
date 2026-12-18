@@ -102,7 +102,7 @@ include '../_head.php';
             </div>
         <?php elseif(is_admin()): ?>
             <div class="auth-footer">
-                <a href="/admin_order.php">Back to Manage Order</a>
+                <a href="/admin/admin_order.php">Back to Manage Order</a>
             </div>
         <?php endif; ?>
     </div>
