@@ -1,6 +1,6 @@
 <?php
-require '../_base.php';
-require '../member/member.php';
+require_once '../_base.php';
+require_once '../member/member.php';
 
 Member::requireAdmin($pdo);
 
@@ -8,9 +8,13 @@ $memberModel = new Member($pdo);
 $logs        = $memberModel->getAdminLogs(100);
 
 $actionClasses = [
+    'CREATE_USER'  => 'log-action-create',
+    'UPDATE_USER'  => 'log-action-role',
+    'UPDATE_ROLE'  => 'log-action-role',
     'BLOCK_USER'   => 'log-action-block',
     'UNBLOCK_USER' => 'log-action-unblock',
-    'UPDATE_ROLE'  => 'log-action-role',
+    'CLEAR_CART'   => 'log-action-cart',
+    'DELETE_USER'  => 'log-action-block',
 ];
 
 $_title = 'Admin | Activity Logs';
@@ -71,7 +75,6 @@ $_title = 'Admin | Activity Logs';
         <div class="auth-footer" style="display: flex; justify-content: center; gap: 20px; margin-top: 24px;">
             <a href="/index.php">Back to Home</a>
             <a href="/admin/admin_members.php">Manage Members</a>
-            <a href="/logout.php">Log Out</a>
         </div>
     </div>
 </div>
