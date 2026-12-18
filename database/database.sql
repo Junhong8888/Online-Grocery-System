@@ -239,3 +239,5 @@ INSERT INTO order_items (order_id, product_id, quantity, unit_price) VALUES
 
 ALTER TABLE users 
 ADD COLUMN status ENUM('active', 'blocked') NOT NULL DEFAULT 'active' AFTER role;
+
+UPDATE orders SET order_date = '2026-11-19 14:30:00' WHERE order_id <= 5;

@@ -1,1 +1,1 @@
-UPDATE orders SET order_date = '2026-11-19 14:30:00' WHERE id <= 5;
+UPDATE orders SET order_date = '2026-11-19 14:30:00' WHERE order_id <= 5;
