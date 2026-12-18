@@ -1988,6 +1988,223 @@ header nav .auth-buttons a.btn-register:hover {
     }
 }
 
+/* ============================================================
+   Admin Sales Dashboard
+   ============================================================ */
+
+.orders-card.dashboard-card {
+    max-width: 1180px;
+    width: 100%;
+}
+
+.dashboard-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.dashboard-header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.dashboard-filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.dashboard-filter-pill {
+    display: inline-block;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.dashboard-filter-pill:hover {
+    border-color: #00665c;
+    color: #00665c;
+}
+
+.dashboard-filter-pill.is-active {
+    background-color: #00665c;
+    border-color: #00665c;
+    color: #ffffff;
+}
+
+.dashboard-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.kpi-card {
+    padding: 18px 20px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.kpi-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: #64748b;
+}
+
+.kpi-value {
+    font-family: "Montserrat", sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #00665c;
+}
+
+.dashboard-charts-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 20px;
+}
+
+.chart-panel {
+    padding: 20px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.chart-panel h3,
+.dashboard-table-section h3 {
+    margin: 0 0 14px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.chart-canvas-wrap {
+    position: relative;
+    height: 300px;
+    width: 100%;
+}
+
+.chart-canvas-wrap.chart-canvas-bar {
+    height: 260px;
+}
+
+.chart-empty {
+    text-align: center;
+    color: #64748b;
+    padding: 40px 12px;
+    font-size: 14px;
+}
+
+.dashboard-table-section {
+    margin-top: 24px;
+}
+
+.orders-card .dashboard-table {
+    width: 100%;
+    min-width: 680px;
+    table-layout: auto;
+    font-size: 14px;
+}
+
+.orders-card .dashboard-table th.col-rank,
+.orders-card .dashboard-table td.col-rank {
+    width: 72px;
+    text-align: center;
+}
+
+.dashboard-product-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.dashboard-prod-thumb {
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    flex-shrink: 0;
+}
+
+.rank-badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background-color: #f1f5f9;
+    color: #334155;
+}
+
+.rank-badge.rank-1 {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.rank-badge.rank-2 {
+    background-color: #e2e8f0;
+    color: #334155;
+}
+
+.rank-badge.rank-3 {
+    background-color: #ffedd5;
+    color: #9a3412;
+}
+
+.stock-pill {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background-color: #ecfdf5;
+    color: #065f46;
+}
+
+.stock-pill.is-low {
+    background-color: #fef2f2;
+    color: #dc2626;
+}
+
+@media (max-width: 900px) {
+    .dashboard-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-charts-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .dashboard-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
 .popup {
     display: none;
 }

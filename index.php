@@ -1,4 +1,3 @@
-
 <?php
 require '_base.php';
 
@@ -22,6 +21,9 @@ if (!is_logged_in()) {
 
             <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 20px;">
                 <?php if (is_admin()): ?>
+                    <a href="/admin/admin_dashboard.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
+                        Sales Dashboard
+                    </a>
                     <a href="/admin/admin_members.php" class="btn-submit" style="width: auto; padding: 10px 22px; text-decoration: none;">
                         Manage Members
                     </a>
@@ -29,7 +31,7 @@ if (!is_logged_in()) {
                         Manage Order
                     </a>
 
-                    <div style="display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 10px;">
+                    <div style="width: 100%; display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 10px;">
                         <a href="/user/profile.php" class="btn-submit" style="width: auto; padding: 10px 50px; text-decoration: none;">
                             My Profile
                         </a>
@@ -71,5 +73,6 @@ if (!is_logged_in()) {
         <?php endif; ?>
     </div>
 </div>
+
 
 <?php require '_foot.php'; ?>

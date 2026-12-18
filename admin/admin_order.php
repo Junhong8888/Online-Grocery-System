@@ -43,7 +43,7 @@ require '../_head.php';
                 <h2 style="margin: 0;">Order Listing</h2>
                 <p class="auth-subtitle" style="margin: 4px 0 0 0;">Showing <strong><?= count($arr) ?></strong> record(s)</p>
             </div>
-            <a href="/admin/admin_members.php" class="btn-pill btn-pill-outline">Manage Members</a>
+            <a href="/index.php" class="btn-pill btn-pill-outline">Back to Home</a>
         </div>
 
         <?php if (empty($arr)): ?>
@@ -105,7 +105,6 @@ require '../_head.php';
 
         <div class="auth-footer" style="display: flex; justify-content: center; gap: 20px; margin-top: 24px;">
             <a href="/index.php">Back to Home</a>
-            <a href="/admin/admin_members.php">Manage Members</a>
         </div>
     </div>
 </div>
