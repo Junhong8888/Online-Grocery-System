@@ -15,7 +15,7 @@ $_title = 'Admin | Member Listing';
 <?php require '_head.php'; ?>
 
 <div class="auth-wrapper">
-    <div class="auth-card orders-card" style="max-width: 1100px; width: 100%;">
+    <div class="auth-card orders-card">
         <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 6px;">
             <div>
                 <h2 style="margin: 0;">Member Listing &amp; Search</h2>
@@ -52,47 +52,50 @@ $_title = 'Admin | Member Listing';
         <?php if (empty($members)): ?>
             <p style="text-align: center; color: #64748b; padding: 24px 0;">No members matched your search.</p>
         <?php else: ?>
-            <table class="table">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Username</th>
-                        <th>Full Name</th>
-                        <th>Email</th>
-                        <th>Phone</th>
-                        <th>Role</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($members as $m): ?>
+            <div class="table-responsive">
+                <table class="table members-table">
+                    <thead>
                         <tr>
-                            <td><?= encode($m['user_id']) ?></td>
-                            <td><?= encode($m['username']) ?></td>
-                            <td><?= encode($m['full_name']) ?></td>
-                            <td><?= encode($m['email']) ?></td>
-                            <td><?= encode($m['phone_number'] ?? '—') ?></td>
-                            <td><strong><?= encode(ucfirst($m['role'])) ?></strong></td>
-                            <td>
-                                <span style="color: <?= ($m['status'] ?? 'active') === 'blocked' ? '#dc2626' : '#16a34a' ?>; font-weight: 600;">
-                                    <?= encode(ucfirst($m['status'] ?? 'active')) ?>
-                                </span>
-                            </td>
-                            <td>
-                                <a href="member_detail.php?id=<?= encode($m['user_id']) ?>" style="color: #00665c; font-weight: 600; text-decoration: none;">View Details</a>
-                            </td>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Full Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th></th>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($members as $m): ?>
+                            <?php $status = ($m['status'] ?? 'active') === 'blocked' ? 'blocked' : 'active'; ?>
+                            <tr>
+                                <td><?= encode($m['user_id']) ?></td>
+                                <td><?= encode($m['username']) ?></td>
+                                <td><?= encode($m['full_name']) ?></td>
+                                <td class="col-email"><?= encode($m['email']) ?></td>
+                                <td class="col-nowrap"><?= encode($m['phone_number'] ?? '—') ?></td>
+                                <td class="col-nowrap"><strong><?= encode(ucfirst($m['role'])) ?></strong></td>
+                                <td class="col-nowrap">
+                                    <span class="status-badge status-<?= $status ?>">
+                                        <?= encode(ucfirst($status)) ?>
+                                    </span>
+                                </td>
+                                <td class="col-action">
+                                    <a href="member_detail.php?id=<?= encode($m['user_id']) ?>" class="btn-detail">View Details</a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
         <?php endif; ?>
 
-        <div class="auth-footer" style="display: flex; justify-content: center; gap: 20px; margin-top: 24px; font-size: 14px; font-weight: 600;">
-            <a href="/index.php" style="color: #00665c; text-decoration: none;">Back to Home</a>
-            <a href="/user/profile.php" style="color: #00665c; text-decoration: none;">My Profile</a>
-            <a href="/logout.php" style="color: #00665c; text-decoration: none;">Log Out</a>
-        </div>
+    <div class="auth-footer" style="display: flex; justify-content: center; gap: 20px; margin-top: 24px;">
+    <a href="/index.php">Back to Home</a>
+    <a href="/user/profile.php">My Profile</a>
+    <a href="/logout.php">Log Out</a>
+    </div>
     </div>
 </div>
 

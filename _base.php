@@ -16,8 +16,8 @@ define('ADMIN_SECRET_CODE', 'WILLEM_ADMIN_2026');
 // SMTP Email Configuration (PHPMailer)
 // ============================================================================
 define('SMTP_HOST', 'smtp.gmail.com');
-define('SMTP_USER', 'chancyndy3@gmail.com');
-define('SMTP_PASS', 'plov jpqf jbit mndw');
+define('SMTP_USER', 'Malaeating9@gmail.com');
+define('SMTP_PASS', 'vgwg yuza lhlt hbja');
 define('SMTP_PORT', 587);
 
 // Verify 3rd-party Gregwar Captcha phrase

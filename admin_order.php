@@ -89,11 +89,11 @@ include '_head.php';
                 </tfoot>
         </table>
 
-        <div class="auth-footer" style="display: flex; justify-content: center; gap: 20px; margin-top: 24px; font-size: 14px; font-weight: 600;">
-            <a href="/index.php" style="color: #00665c; text-decoration: none;">Back to Home</a>
-            <a href="/admin_members.php" style="color: #00665c; text-decoration: none;">Manage Members</a>
-            <a href="/logout.php" style="color: #00665c; text-decoration: none;">Log Out</a>
-        </div>
+        <div class="auth-footer" style="display: flex; justify-content: center; gap: 20px; margin-top: 24px;">
+        <a href="/index.php">Back to Home</a>
+        <a href="/user/profile.php">My Profile</a>
+        <a href="/logout.php">Log Out</a>
+</div>
     </div>
 </div>
 
