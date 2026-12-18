@@ -498,6 +498,139 @@ header nav .auth-buttons a.btn-register:hover {
 }
 
 
+/* Member Detail page */
+.orders-card.member-detail-card {
+    max-width: 780px;
+}
+
+.orders-card .detail-table {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.orders-card .detail-table th {
+    width: 34%;
+    color: #334155;
+    font-size: 14px;
+}
+
+.orders-card .detail-table td {
+    color: #0f172a;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.detail-actions-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.detail-action-box {
+    padding: 20px;
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+}
+
+.detail-action-box h3 {
+    margin: 0 0 12px;
+    font-family: "Montserrat", sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.detail-action-box p {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: #475569;
+}
+
+.detail-role-form {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.detail-role-form select {
+    flex: 1;
+    min-width: 120px;
+    padding: 8px 12px;
+    font-size: 14px;
+    font-family: "Inter", sans-serif;
+    color: #0f172a;
+    background-color: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+}
+
+.detail-role-form select:focus {
+    outline: none;
+    border-color: #00665c;
+    box-shadow: 0 0 0 3px rgba(0, 102, 92, 0.12);
+}
+
+.detail-role-form select:disabled {
+    background-color: #f1f5f9;
+    color: #64748b;
+    cursor: not-allowed;
+}
+
+.detail-role-form .btn-detail {
+    padding: 8px 14px;
+    cursor: pointer;
+    font-family: "Inter", sans-serif;
+}
+
+.btn-status-block,
+.btn-status-unblock {
+    padding: 9px 16px;
+    border: none;
+    border-radius: 8px;
+    color: #ffffff;
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-status-block {
+    background-color: #dc2626;
+}
+
+.btn-status-block:hover {
+    background-color: #b91c1c;
+}
+
+.btn-status-unblock {
+    background-color: #16a34a;
+}
+
+.btn-status-unblock:hover {
+    background-color: #15803d;
+}
+
+.detail-self-note {
+    margin: 0;
+    font-size: 13px;
+    color: #64748b;
+    line-height: 1.5;
+}
+
+@media (max-width: 640px) {
+    .detail-actions-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .orders-card .detail-table th {
+        width: 40%;
+    }
+}
+
 /* ==========================================================================
    WILLEM MART PRODUCT LISTING
    ========================================================================== */
