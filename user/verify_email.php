@@ -1,6 +1,6 @@
 <?php
 require '../_base.php';
-require '../member.php';
+require '../member/member.php';
 
 if (empty($_SESSION['pending_registration'])) {
     redirect('register.php');

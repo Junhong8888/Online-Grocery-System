@@ -1494,8 +1494,8 @@ header nav .auth-buttons a.btn-register:hover {
 
 .cart-badge {
     position: absolute;
-    top: -16px;
-    right: -14px;
+    top: -10px;
+    right: -10px;
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
