@@ -99,7 +99,7 @@ function check_session_timeout($max_idle_seconds = 1800) {
         if (isset($_SESSION['last_activity']) && (time() - $_SESSION['last_activity']) > $max_idle_seconds) {
             session_unset();
             session_destroy();
-            redirect('login.php?timeout=1');
+            redirect('/login.php?timeout=1');
         }
         $_SESSION['last_activity'] = time();
     }
@@ -108,7 +108,7 @@ function check_session_timeout($max_idle_seconds = 1800) {
 function require_login() {
     check_session_timeout();
     if (!is_logged_in()) {
-        redirect('login.php');
+        redirect('/login.php');
     }
 }
 
@@ -116,14 +116,19 @@ function require_admin() {
     global $pdo;
     require_login();
 
-    // Re-verify role directly against the database on every restricted admin page
-    $stmt = $pdo->prepare("SELECT role FROM users WHERE user_id = ?");
+    // Re-verify role and status directly against the database on every restricted admin page
+    $stmt = $pdo->prepare('SELECT role, status FROM users WHERE user_id = ?');
     $stmt->execute([$_SESSION['user_id']]);
     $db_user = $stmt->fetch();
 
-    if (!$db_user || strcasecmp($db_user['role'], 'Admin') !== 0) {
+    if (!$db_user || strcasecmp($db_user['status'] ?? 'active', 'blocked') === 0) {
+        session_unset();
+        session_destroy();
+        redirect('/login.php?error=blocked');
+    }
+
+    if (strcasecmp($db_user['role'], 'Admin') !== 0) {
         $_SESSION['role'] = $db_user['role'] ?? 'Member';
-        http_response_code(403);
         redirect('/index.php?error=unauthorized');
     }
 
@@ -193,26 +198,13 @@ function temp($key, $value = null) {
 // Obtain uploaded file --> cast to object
 function get_file($key) {
     $f = $_FILES[$key] ?? null;
-    
+
     if ($f && $f['error'] == 0) {
         return (object)$f;
     }
 
     return null;
 }
-
-// Crop, resize and save photo
-// function save_photo($f, $folder, $width = 200, $height = 200) {
-//     $photo = uniqid() . '.jpg';
-    
-//     require_once 'lib/SimpleImage.php';
-//     $img = new SimpleImage();
-//     $img->fromFile($f->tmp_name)
-//         ->thumbnail($width, $height)
-//         ->toFile("$folder/$photo", 'image/jpeg');
-
-//     return $photo;
-// }
 
 // Is money?
 function is_money($value) {
@@ -228,9 +220,9 @@ function is_email($value) {
 // HTML Helpers
 // ============================================================================
 
-// Encode HTML special characters
+// Encode HTML special characters (null-safe for PHP 8.1+)
 function encode($value) {
-    return htmlentities($value);
+    return htmlentities((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
 // Generate <input type='text'>
@@ -296,7 +288,7 @@ function table_headers($fields, $sort, $dir, $href = '') {
     foreach ($fields as $k => $v) {
         $d = 'asc'; // Default direction
         $c = '';    // Default class
-        
+
         if ($k == $sort) {
             $d = $dir == 'asc' ? 'desc' : 'asc';
             $c = $dir;
@@ -356,14 +348,14 @@ function auth(...$roles) {
             return; // OK
         }
     }
-    
+
     redirect('/login.php');
 }
 
 
 
 //==============================
-//          End 
+//          End
 //==============================
 
 // Get shopping cart
