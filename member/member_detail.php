@@ -1,6 +1,6 @@
 <?php
 require '../_base.php';
-require '../app/member/member.php';
+require 'member.php';
 
 Member::requireAdmin($pdo);
 
@@ -59,7 +59,7 @@ $currentRole   = strtolower((string)($member['role'] ?? 'member'));
 
 $_title = 'Admin | Member Details';
 ?>
-<?php require '_head.php'; ?>
+<?php require '../_head.php'; ?>
 
 <div class="auth-wrapper">
     <div class="auth-card orders-card member-detail-card">
@@ -183,4 +183,4 @@ $_title = 'Admin | Member Details';
     </div>
 </div>
 
-<?php require '_foot.php'; ?>
+<?php require '../_foot.php'; ?>

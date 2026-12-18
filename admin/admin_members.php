@@ -1,6 +1,6 @@
 <?php
 require '../_base.php';
-require '../app/member/member.php';
+require '../member/member.php';
 
 Member::requireAdmin($pdo);
 
@@ -12,7 +12,7 @@ $members = $memberModel->searchMembers($search, $roleFilter);
 
 $_title = 'Admin | Member Listing';
 ?>
-<?php require '_head.php'; ?>
+<?php require '../_head.php'; ?>
 
 <div class="auth-wrapper">
     <div class="auth-card orders-card">
