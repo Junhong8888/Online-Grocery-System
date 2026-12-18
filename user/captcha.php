@@ -2,7 +2,7 @@
 session_start();
 
 // Load Gregwar Captcha library files (Interfaces first, then classes)
-$captchaDir = __DIR__ . '/libs/Captcha/src/Gregwar/Captcha';
+$captchaDir = dirname(__DIR__) . '/libs/Captcha/src/Gregwar/Captcha';
 foreach (glob($captchaDir . '/*Interface.php') as $file) {
     require_once $file;
 }
