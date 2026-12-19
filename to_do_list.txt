@@ -66,19 +66,19 @@ Week 6: End-to-End Testing, Code Audit & Slide Deck Compilation
 Joint Team Task: Execute a full end-to-end simulation of the user journey (Registration -> Login -> Browse Groceries -> Cart -> Checkout -> Admin Order Review).
 
 Member 1 & Member 2:
-    [ ] Export the final database schema ERD directly using PHPMyAdmin Designer.
+    [/] Export the final database schema ERD directly using PHPMyAdmin Designer.
     [ ] Verify code compliance against course conventions (no forbidden frameworks, 
         proper jQuery usage, custom HTML helpers).
 
 Member 3 & Member 4:
-    [ ] Capture clean screenshots of all implemented pages with clear titles for the 
+    [/] Capture clean screenshots of all implemented pages with clear titles for the 
         presentation slide deck.   
-    [ ] Compile individual member sub-cover pages detailing respective modules 
+    [/] Compile individual member sub-cover pages detailing respective modules 
         handled.   
 
 All Members:
-    [ ] Finalize the PowerPoint/Google Slides presentation deck in PDF format.
-    [ ] Export the final MySQL database (.sql) and package the clean PHP project 
+    [/] Finalize the PowerPoint/Google Slides presentation deck in PDF format.
+    [/] Export the final MySQL database (.sql) and package the clean PHP project 
         folder into a .zip archive.
 
 Week 7: Final Submission & Project Demonstration
